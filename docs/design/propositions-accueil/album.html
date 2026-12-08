@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposition B — L'Album</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Scène : l'enfant ouvre son album de cartes. Une pochette attend la carte du jour, cachée ;
+     pour la découvrir, il faut jouer le son. Kaya garde l'album avec lui. */
+  :root {
+    --binding: oklch(0.34 0.065 222);
+    --binding-2: oklch(0.42 0.07 220);
+    --binding-deep: oklch(0.27 0.055 224);
+    --page: oklch(0.965 0.008 220);
+    --page-2: oklch(0.915 0.014 220);
+    --pocket: oklch(0.87 0.02 220);
+    --ink: oklch(0.25 0.035 230);
+    --ink-soft: oklch(0.42 0.035 228);
+    --ember: oklch(0.72 0.17 52);
+    --ember-deep: oklch(0.55 0.16 45);
+    --gold: oklch(0.84 0.12 85);
+    --focus: oklch(0.88 0.15 95);
+  }
+  body { background: var(--binding); color: var(--page); }
+
+  /* ---------- Accueil ---------- */
+  .home { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .who { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+  .who b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 1.25rem; }
+  .adult { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; opacity: .72; }
+
+  /* L'album ouvert : une page sur téléphone, une double page sur tablette. */
+  .book { display: grid; gap: 0; border-radius: 14px; background: var(--page); color: var(--ink); overflow: hidden;
+          box-shadow: 0 6px 0 var(--binding-deep); }
+  .leaf { padding: 16px 16px 18px; display: grid; gap: 12px; align-content: start; }
+  .leaf + .leaf { background: var(--page-2); }
+
+  .today { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px; }
+  .slot { position: relative; width: min(52vw, 220px); aspect-ratio: 5 / 7; border-radius: 12px; rotate: -3deg; overflow: hidden;
+          background: var(--binding-2); box-shadow: 0 5px 0 oklch(0.8 0.02 220); }
+  .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(14px) brightness(.55) saturate(.6); scale: 1.15; }
+  .slot .g { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 7rem; line-height: 1;
+             color: var(--page); translate: 0 -6%; }
+  .slot .tag { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 10px; border-radius: 8px; background: oklch(0.97 0.01 220 / .92);
+               color: var(--ink); font-weight: 800; font-size: .95rem; text-align: center; }
+  .slot::after { content: ''; position: absolute; inset: 6px; border-radius: 8px; border: 2px dashed oklch(0.97 0.01 220 / .55); pointer-events: none; }
+  .shine { position: absolute; inset: -40% auto -40% -60%; width: 40%; rotate: 20deg; background: linear-gradient(90deg, transparent, oklch(1 0 0 / .22), transparent);
+           animation: sweep 4.8s cubic-bezier(.65,0,.35,1) infinite; pointer-events: none; }
+  @keyframes sweep { 0%, 55% { translate: 0 0; } 100% { translate: 520% 0; } }
+
+  .guard { display: grid; justify-items: end; gap: 8px; margin-right: -16px; }
+  .guard img { width: 140px; translate: 18px 0; filter: drop-shadow(0 8px 8px oklch(0.3 0.05 220 / .3)); }
+  .bubble { position: relative; justify-self: end; max-width: 250px; padding: 10px 12px; border-radius: 14px; background: var(--binding); color: var(--page);
+            font-weight: 700; font-size: 1rem; line-height: 1.35; display: flex; gap: 8px; align-items: flex-start; }
+  .bubble::after { content: ''; position: absolute; right: 60px; bottom: -8px; width: 16px; height: 16px; background: inherit; rotate: 45deg; border-radius: 3px; }
+  .say { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--binding-2); display: grid; place-items: center; font-size: 1rem; }
+
+  .go { justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 26px 0 12px; border-radius: 999px;
+        background: var(--ember); color: oklch(0.2 0.04 50); font-weight: 900; font-size: 1.3rem; box-shadow: 0 6px 0 var(--ember-deep);
+        transition: translate .18s cubic-bezier(.22,1,.36,1), box-shadow .18s; }
+  .go:active { translate: 0 4px; box-shadow: 0 2px 0 var(--ember-deep); }
+  .go .p { width: 44px; height: 44px; border-radius: 50%; background: var(--page); color: var(--ember-deep); display: grid; place-items: center; font-size: 1.2rem; }
+  .go .p svg { fill: currentColor; stroke: none; translate: 2px 0; }
+  .hint { color: var(--ink-soft); font-weight: 700; font-size: .98rem; margin-top: -4px; }
+
+  .coll h2 { font-size: 1.15rem; font-weight: 900; display: flex; align-items: baseline; gap: 10px; }
+  .coll h2 small { font-size: .95rem; font-weight: 700; color: var(--ink-soft); }
+  .pockets { display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+  .pocket { scroll-snap-align: start; position: relative; aspect-ratio: 5 / 7; border-radius: 8px; background: var(--pocket);
+            box-shadow: inset 0 3px 0 oklch(0.8 0.02 220); display: grid; place-items: center; }
+  .pocket.have { background: none; box-shadow: none; }
+  .pocket.have img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 3px solid var(--page); box-shadow: 0 4px 0 oklch(0.8 0.02 220); }
+  .pocket.have::after { content: 'n°1'; position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 6px; background: var(--gold); color: var(--ink); font-weight: 900; font-size: .75rem; }
+  .pocket .l { font-family: 'Andika', sans-serif; font-weight: 700; font-size: 2rem; color: oklch(0.62 0.03 222); }
+  .pocket .n { position: absolute; left: 6px; top: 5px; font-weight: 800; font-size: .75rem; color: oklch(0.55 0.03 222); }
+  .pocket.wait { outline: 3px solid var(--ember); outline-offset: 2px; }
+
+  .more { display: flex; gap: 10px; }
+  .more button { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 14px; border-radius: 12px; background: var(--binding-2);
+                 color: var(--page); font-weight: 800; font-size: 1.02rem; }
+  .more svg { font-size: 1.5rem; color: var(--gold); }
+
+  /* Tablette et ordinateur : la double page s'ouvre, la reliure au milieu. */
+  @media (min-width: 820px) and (orientation: landscape) {
+    .home { padding: 18px 28px 26px; gap: 16px; }
+    .book { grid-template-columns: 1fr 1fr; position: relative; }
+    .book::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 9px); width: 18px;
+                    background: linear-gradient(90deg, oklch(0.85 0.015 220), oklch(0.97 0.008 220) 45%, oklch(0.85 0.015 220)); z-index: 1; }
+    .leaf { padding: 28px 34px; gap: 18px; }
+    .leaf.left { align-content: center; }
+    .slot { width: 260px; }
+    .guard img { width: 210px; }
+    .bubble { max-width: 300px; font-size: 1.08rem; margin-right: 30px; }
+    .pockets { gap: 14px; }
+    .pockets { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); grid-auto-columns: auto; overflow: visible; }
+    .more { margin-top: auto; }
+    .leaf.right { display: flex; flex-direction: column; }
+  }
+
+  /* ---------- Leçon : la question est posée sur la carte qu'on est en train de gagner ---------- */
+  .lesson { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+  .lesson header { display: flex; align-items: center; gap: 12px; }
+  .close { width: 48px; height: 48px; border-radius: 50%; background: var(--binding-2); display: grid; place-items: center; font-size: 1.3rem; }
+  .reveal { flex: 1; height: 18px; border-radius: 999px; background: var(--binding-deep); overflow: hidden; display: flex; gap: 3px; padding: 3px; }
+  .reveal i { flex: 1; border-radius: 999px; background: oklch(0.42 0.05 222); }
+  .reveal i.ok { background: var(--gold); }
+  .mini { width: 60px; height: 60px; border-radius: 50%; background: var(--binding-2); overflow: hidden; }
+  .mini img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; scale: 1.25; }
+  .card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px 12px 18px; border-radius: 16px; background: var(--page); color: var(--ink);
+          box-shadow: 0 6px 0 var(--binding-deep); min-height: 0; }
+  .card .head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: .95rem; color: var(--ink-soft); padding: 2px 4px 0; }
+  .card .head b { font-family: 'Andika', sans-serif; font-size: 1.6rem; color: var(--ink); }
+  .pic { position: relative; border-radius: 10px; overflow: hidden; min-height: 220px; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .listen { position: absolute; right: 12px; bottom: 12px; width: 68px; height: 68px; border-radius: 50%; background: var(--ember); color: oklch(0.2 0.04 50);
+            display: grid; place-items: center; font-size: 1.9rem; box-shadow: 0 5px 0 var(--ember-deep); }
+  .q { font-size: clamp(1.7rem, 6vw, 2.2rem); font-weight: 700; text-align: center; text-wrap: balance; line-height: 1.3; }
+  .q mark { background: oklch(0.9 0.08 85); color: var(--ink); padding: 0 .25em; border-radius: 6px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answers button { min-height: 96px; border-radius: 16px; background: var(--page); color: var(--ink); display: grid; place-items: center; gap: 4px;
+                    font-weight: 900; font-size: 1.25rem; box-shadow: 0 6px 0 var(--binding-deep); }
+  .answers button:active { translate: 0 4px; box-shadow: 0 2px 0 var(--binding-deep); }
+  .answers svg { font-size: 2.2rem; color: var(--binding); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".9"/><circle cx="15" cy="15" r=".9"/><circle cx="15" cy="9" r=".9"/><circle cx="9" cy="15" r=".9"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 1 0 19.5 15"/><path d="M19.5 4v4.8h-4.8"/></symbol>
+  <symbol id="i-ear-yes" viewBox="0 0 24 24"><path d="M7 15.5c0 2.5 1.6 4.5 4 4.5 2 0 3-1.4 3-3 0-2.5 3-3.2 3-7a5 5 0 0 0-10 0"/><path d="M10 10a2 2 0 0 1 4 0"/><path d="M15.5 18.5l2 2 4-4.5"/></symbol>
+  <symbol id="i-ear-no" viewBox="0 0 24 24"><path d="M7 15.5c0 2.5 1.6 4.5 4 4.5 2 0 3-1.4 3-3 0-2.5 3-3.2 3-7a5 5 0 0 0-10 0"/><path d="M10 10a2 2 0 0 1 4 0"/><path d="M16.5 16.5l4 4M20.5 16.5l-4 4"/></symbol>
+</svg>
+
+<main class="home" id="home">
+  <header class="top">
+    <div class="who"><b aria-hidden="true">L</b>L'album de Léa</div>
+    <button class="adult" aria-label="Espace adulte"><svg class="i"><use href="#i-gear"/></svg></button>
+  </header>
+
+  <div class="book">
+    <section class="leaf left" aria-labelledby="t-today">
+      <h1 id="t-today" class="sr-only">Carte du jour</h1>
+      <div class="bubble"><button class="say" aria-label="Réécouter Kaya"><svg class="i"><use href="#i-sound"/></svg></button><span>Qui se cache ? Joue « m » pour le voir !</span></div>
+      <div class="today">
+        <div class="slot" role="img" aria-label="Carte cachée du son m">
+          <img src="img/son-m-640.webp" alt="">
+          <span class="g read" aria-hidden="true">m</span>
+          <span class="tag">Carte à gagner</span>
+          <span class="shine" aria-hidden="true"></span>
+        </div>
+        <div class="guard">
+          <img src="img/kaya-idle-face.png" alt="">
+        </div>
+      </div>
+      <button class="go"><span class="p"><svg class="i"><use href="#i-play"/></svg></span>Jouer le son « m »</button>
+    </section>
+
+    <section class="leaf right coll" aria-labelledby="t-coll">
+      <h2 id="t-coll">Ma collection <small>1 carte sur 8</small></h2>
+      <div class="pockets" role="list">
+        <div class="pocket have" role="listitem"><img src="img/r_first-640.webp" alt="Carte n°1 : la jungle"></div>
+        <div class="pocket wait" role="listitem" aria-label="Pochette n°2, carte du son m à gagner"><span class="n">n°2</span><span class="l read">m</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°3, son p"><span class="n">n°3</span><span class="l read">p</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°4, son t"><span class="n">n°4</span><span class="l read">t</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°5, son r"><span class="n">n°5</span><span class="l read">r</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°6, son s"><span class="n">n°6</span><span class="l read">s</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°7, son u"><span class="n">n°7</span><span class="l read">u</span></div>
+        <div class="pocket" role="listitem" aria-label="Pochette n°8, son é"><span class="n">n°8</span><span class="l read">é</span></div>
+      </div>
+      <div class="more">
+        <button><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg>Rejouer</button>
+        <button><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>Jeux libres</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main class="lesson" id="lesson" hidden>
+  <header>
+    <button class="close" aria-label="Quitter la leçon"><svg class="i"><use href="#i-close"/></svg></button>
+    <div class="reveal" role="img" aria-label="Question 3 sur 8"><i class="ok"></i><i class="ok"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mini" aria-hidden="true"><img src="img/kaya-idle-face.png" alt=""></div>
+  </header>
+  <section class="card">
+    <div class="head"><span>Carte n°2</span><b>m</b></div>
+    <div class="pic"><img src="img/son-m-640.webp" alt="Une moto">
+      <button class="listen" aria-label="Écouter le mot"><svg class="i"><use href="#i-sound"/></svg></button></div>
+    <p class="q read">Entends-tu <mark>m</mark> dans moto&nbsp;?</p>
+  </section>
+  <div class="answers">
+    <button><svg class="i" aria-hidden="true"><use href="#i-ear-yes"/></svg>Oui</button>
+    <button><svg class="i" aria-hidden="true"><use href="#i-ear-no"/></svg>Non</button>
+  </div>
+</main>
+
+<script>
+  if (new URLSearchParams(location.search).get('vue') === 'lecon') { home.hidden = true; lesson.hidden = false; }
+</script>
+</body>
+</html>

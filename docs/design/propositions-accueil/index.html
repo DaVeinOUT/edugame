@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDUCA — trois directions pour l'accueil</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: oklch(0.22 0.01 250); color: oklch(0.96 0.005 250); padding: 40px 36px 56px; }
+  h1 { font-size: 1.9rem; font-weight: 900; letter-spacing: -.01em; }
+  .lead { margin: 6px 0 32px; color: oklch(0.8 0.01 250); font-weight: 600; max-width: 70ch; }
+  .dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 40px 32px; }
+  article h2 { font-size: 1.45rem; font-weight: 900; }
+  article p { color: oklch(0.82 0.01 250); font-weight: 600; margin: 4px 0 14px; max-width: 52ch; line-height: 1.45; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shots img { width: 100%; border-radius: 14px; }
+  .shots img.wide { grid-column: 1 / -1; }
+  a { color: oklch(0.85 0.1 75); font-weight: 800; }
+</style>
+</head>
+<body>
+<h1>Trois directions pour l'accueil d'EDUCA</h1>
+<p class="lead">Mêmes contenus, même leçon, trois mondes différents. Kaya et les cartes sont les vraies images du jeu. Choisis celle qui donnerait le plus envie de revenir.</p>
+<div class="dirs">
+  <article>
+    <h2>A — Le Sentier</h2>
+    <p>Chaque son appris devient une pierre posée dans la jungle. La pierre du jour attend, Kaya à côté. On voit le chemin parcouru et les pierres qui viennent.</p>
+    <div class="shots"><img src="captures/sentier-tel.jpg" alt="Sentier, téléphone"><img src="captures/sentier-lecon.jpg" alt="Sentier, leçon"><img class="wide" src="captures/sentier-tablette.jpg" alt="Sentier, tablette"></div>
+    <p><a href="sentier.html">Ouvrir la maquette</a></p>
+  </article>
+  <article>
+    <h2>B — L'Album</h2>
+    <p>L'accueil est un album de cartes ouvert. La carte du jour est cachée et floue : il faut jouer le son pour la découvrir. Les pochettes vides montrent le son qui les remplira.</p>
+    <div class="shots"><img src="captures/album-tel.jpg" alt="Album, téléphone"><img src="captures/album-lecon.jpg" alt="Album, leçon"><img class="wide" src="captures/album-tablette.jpg" alt="Album, tablette"></div>
+    <p><a href="album.html">Ouvrir la maquette</a></p>
+  </article>
+  <article>
+    <h2>C — La Tanière</h2>
+    <p>La maison de Kaya, que l'enfant remplit. Chaque son appris pose un cube-lettre sur l'étagère, qu'on touche pour l'entendre. La porte ouverte mène à l'aventure du jour.</p>
+    <div class="shots"><img src="captures/taniere-tel.jpg" alt="Tanière, téléphone"><img src="captures/taniere-lecon.jpg" alt="Tanière, leçon"><img class="wide" src="captures/taniere-tablette.jpg" alt="Tanière, tablette"></div>
+    <p><a href="taniere.html">Ouvrir la maquette</a></p>
+  </article>
+</div>
+</body>
+</html>

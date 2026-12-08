@@ -1,5 +1,33 @@
 # État de reprise — EDUCA
 
+## 8 décembre 2026 — Trois directions de design pour l'accueil (maquettes)
+
+Demande du porteur : rien de générique ni « fait par IA », l'enfant doit avoir
+envie de revenir. Références données : jeux cosy, cartes à collectionner, jeux
+bac à sable ; à éviter : le style Duolingo.
+
+- `PRODUCT.md` (racine) : public, personnalité, contre-références, 5 principes,
+  accessibilité. Sert de base aux skills de design.
+- `docs/design/propositions-accueil/` : maquettes HTML statiques (polices locales
+  du jeu, vrais rendus de Kaya v3 et vraies cartes, sans emoji ni violet), chacune
+  avec un accueil adapté téléphone/tablette et une vue leçon (`?vue=lecon`) :
+  A `sentier.html` (pierres-sons dans la jungle), B `album.html` (carte du jour
+  cachée à gagner, pochettes), C `taniere.html` (pièce de Kaya, cubes-lettres
+  à écouter, porte vers la leçon). Planche comparative : `index.html` et
+  `captures/planche.jpg`.
+- Vérifié par captures Brave 390×844 et 1180×820 : aucune erreur console
+  (hors favicon absent), aucun débordement horizontal détecté ; chevauchements et
+  vides corrigés après une première passe.
+
+Hors application : rien n'est servi aux enfants, pas de release nécessaire.
+Constats sur l'accueil actuel (à traiter avec la direction retenue) : accent
+violet, emojis comme icônes, cartes identiques, Kaya qui parle deux fois, badge
+« Pion » incompréhensible, réglages adulte visibles par l'enfant.
+
+Prochaine action exacte : le porteur choisit A, B ou C (ou un mélange) ; écrire
+ensuite `DESIGN.md` pour la direction retenue puis l'appliquer à `index.html`,
+`css/` et aux écrans de l'enfant, avec tests et release.
+
 ## 8 décembre 2026 — Kaya v3 : modèle IA retouché, gréé et animé
 
 Demande du porteur : « Kaya est laid ». La v2 (volumes assemblés à la main) est

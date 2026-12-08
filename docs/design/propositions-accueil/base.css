@@ -1,0 +1,22 @@
+/* Socle commun aux trois maquettes : polices locales du jeu, remise à zéro, focus, mouvement réduit. */
+@font-face { font-family: 'Nunito'; font-weight: 400 900; font-display: swap; src: url('../../../fonts/nunito-400-900.woff2') format('woff2'); }
+@font-face { font-family: 'Andika'; font-weight: 400; font-display: swap; src: url('../../../fonts/andika-400.woff2') format('woff2'); }
+@font-face { font-family: 'Andika'; font-weight: 700; font-display: swap; src: url('../../../fonts/andika-700.woff2') format('woff2'); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; font-family: 'Nunito', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+img { display: block; max-width: 100%; }
+svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.read { font-family: 'Andika', 'Nunito', sans-serif; letter-spacing: .04em; word-spacing: .16em; }
+:focus-visible { outline: 4px solid var(--focus, #1d4ed8); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Échelle de superposition commune */
+:root { --z-world: 1; --z-kaya: 2; --z-ui: 3; --z-bubble: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

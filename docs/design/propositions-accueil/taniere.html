@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposition C — La Tanière</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Scène : la tanière de Kaya, une petite pièce chaude que l'enfant remplit au fil des sons.
+     Les cubes-lettres de l'étagère se touchent pour s'entendre ; la porte mène à la leçon du jour. */
+  :root {
+    --wall: oklch(0.58 0.125 42);
+    --wall-2: oklch(0.64 0.12 46);
+    --floor: oklch(0.42 0.085 38);
+    --floor-2: oklch(0.36 0.075 36);
+    --night: oklch(0.24 0.05 40);
+    --wood: oklch(0.47 0.07 55);
+    --wood-top: oklch(0.56 0.08 60);
+    --cube: oklch(0.95 0.02 70);
+    --cube-ink: oklch(0.27 0.05 40);
+    --ember: oklch(0.8 0.15 75);
+    --ember-deep: oklch(0.62 0.15 60);
+    --page: oklch(0.975 0.008 50);
+    --ink: oklch(0.25 0.04 40);
+    --moss: oklch(0.62 0.1 150);
+    --focus: oklch(0.92 0.13 100);
+  }
+  body { background: var(--wall); color: var(--page); }
+
+  /* ---------- Accueil ---------- */
+  .room { position: relative; min-height: 100dvh; display: grid; overflow: hidden;
+          grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr auto;
+          grid-template-areas: "top top" "window door" "shelf shelf" "floor floor" "dock dock";
+          column-gap: 14px; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .room::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: var(--floor); z-index: 0;
+                 box-shadow: inset 0 10px 0 var(--floor-2); }
+  .room > * { position: relative; z-index: var(--z-ui); }
+
+  .top { grid-area: top; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .who { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+  .who b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cube); color: var(--cube-ink); font-size: 1.25rem; }
+  .adult { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; opacity: .75; }
+
+  .window { grid-area: window; align-self: end; aspect-ratio: 3 / 4; border-radius: 999px 999px 10px 10px; overflow: hidden;
+            border: 8px solid var(--wall-2); box-shadow: inset 0 0 0 4px oklch(0.5 0.1 40); }
+  .window img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+  /* La porte est le bouton principal : la nuit de la jungle derrière, le son du jour dans l'embrasure. */
+  .door { grid-area: door; position: relative; display: grid; justify-items: center; align-content: end; gap: 10px; padding: 18px 12px 18px;
+          min-height: 250px; border-radius: 999px 999px 0 0; background: var(--night); color: var(--page);
+          border: 8px solid var(--wood); border-bottom: 0; text-align: center; }
+  .door::before { content: ''; position: absolute; inset: auto 0 0; height: 46%; border-radius: 0;
+                  background: radial-gradient(ellipse 70% 80% at 50% 100%, oklch(0.62 0.14 60 / .55), transparent 70%); pointer-events: none; }
+  .door .cube { position: relative; width: 84px; height: 84px; font-size: 3.6rem; background: var(--ember); box-shadow: 0 6px 0 var(--ember-deep); color: oklch(0.22 0.05 50);
+                animation: hop 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -8px; } 90% { translate: 0 0; } }
+  .door strong { position: relative; display: block; font-weight: 900; font-size: 1.15rem; line-height: 1.2; }
+  .door small { position: relative; display: block; font-weight: 700; font-size: .92rem; color: oklch(0.86 0.07 70); }
+  .door:active .cube { translate: 0 4px; box-shadow: 0 2px 0 var(--ember-deep); }
+
+  .cube { display: grid; place-items: center; border-radius: 12px; font-family: 'Andika', sans-serif; font-weight: 700; line-height: 1; }
+
+  .shelf { grid-area: shelf; margin-top: 18px; }
+  .shelf h2 { font-size: .98rem; font-weight: 800; color: oklch(0.96 0.03 60); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .shelf h2 svg { font-size: 1.15rem; }
+  .plank { display: flex; align-items: end; gap: 10px; padding: 0 12px; border-bottom: 12px solid var(--wood); box-shadow: 0 6px 0 oklch(0.4 0.08 40 / .6); }
+  .plank .cube { width: 58px; height: 58px; font-size: 2.2rem; background: var(--cube); color: var(--cube-ink); box-shadow: 0 4px 0 oklch(0.82 0.03 60); }
+  .plank .cube:nth-child(2) { rotate: -4deg; }
+  .plank .cube:nth-child(3) { rotate: 3deg; }
+  .plank .cube:active { translate: 0 -10px; }
+  .plank .gap { width: 58px; height: 58px; border-radius: 12px; border: 3px dashed oklch(0.9 0.04 60 / .45); }
+
+  .floor { grid-area: floor; display: grid; grid-template-columns: auto 1fr; align-items: end; min-height: 230px; }
+  .nest { position: relative; display: grid; justify-items: center; }
+  .nest img { width: 170px; scale: -1 1; translate: 0 18px; filter: drop-shadow(0 10px 6px oklch(0.25 0.06 40 / .45)); }
+  .nest::after { content: ''; width: 176px; height: 40px; border-radius: 50%; background: var(--moss); box-shadow: inset 0 -8px 0 oklch(0.52 0.09 150); }
+  .bubble { position: relative; align-self: start; margin: 18px 0 0 4px; padding: 11px 13px; border-radius: 14px; background: var(--page); color: var(--ink);
+            font-weight: 700; font-size: 1rem; line-height: 1.35; display: flex; gap: 8px; align-items: flex-start; }
+  .bubble::after { content: ''; position: absolute; left: -7px; bottom: 26px; width: 16px; height: 16px; background: inherit; rotate: 45deg; border-radius: 3px; }
+  .say { flex: none; width: 34px; height: 34px; border-radius: 50%; background: oklch(0.92 0.03 50); color: var(--floor); display: grid; place-items: center; font-size: 1rem; }
+
+  .dock { grid-area: dock; display: flex; gap: 10px; margin-top: 18px; }
+  .dock button { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 14px; border-radius: 12px; background: var(--floor-2);
+                 font-weight: 800; font-size: 1.02rem; text-align: left; }
+  .dock svg { font-size: 1.5rem; color: var(--ember); }
+  .dock .thumb { width: 36px; height: 48px; border-radius: 5px; object-fit: cover; border: 2px solid var(--page); rotate: -6deg; }
+
+  /* Tablette et ordinateur : la pièce s'élargit, Kaya au centre du sol, la porte grande ouverte à droite. */
+  @media (min-width: 820px) and (orientation: landscape) {
+    .room { grid-template-columns: 220px 1fr 300px; grid-template-rows: auto auto 1fr auto;
+            grid-template-areas: "top top top" "window shelf door" "floor floor door" "dock dock door"; column-gap: 40px; padding: 18px 36px 26px; }
+    .room::after { height: 38%; }
+    .window { align-self: start; }
+    .shelf { align-self: end; margin: 0 0 6px; }
+    .plank .cube, .plank .gap { width: 70px; height: 70px; font-size: 2.7rem; }
+    .door { align-self: end; min-height: 560px; padding-bottom: 40px; }
+    .door .cube { width: 120px; height: 120px; font-size: 5rem; }
+    .door strong { font-size: 1.5rem; }
+    .door small { font-size: 1.05rem; }
+    .floor { justify-self: center; min-height: 260px; }
+    .nest img { width: 250px; }
+    .nest::after { width: 250px; }
+    .bubble { max-width: 280px; font-size: 1.1rem; }
+    .dock { max-width: 620px; }
+  }
+
+  /* ---------- Leçon ---------- */
+  .lesson { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+  body:has(.lesson:not([hidden])) { background: var(--floor); }
+  .lesson header { display: flex; align-items: center; gap: 12px; }
+  .close { width: 48px; height: 48px; border-radius: 50%; background: var(--floor-2); display: grid; place-items: center; font-size: 1.3rem; }
+  .row { display: flex; gap: 5px; min-width: 0; }
+  .row i { width: 20px; height: 20px; border-radius: 6px; background: oklch(0.5 0.07 40); }
+  .row i.ok { background: var(--cube); }
+  .row i.now { background: var(--ember); }
+  .mini { margin-left: auto; width: 60px; height: 60px; border-radius: 50%; background: var(--floor-2); overflow: hidden; }
+  .mini img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; scale: 1.25; }
+  .sheet { background: var(--page); color: var(--ink); border-radius: 16px; padding: 14px 14px 20px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; min-height: 0;
+           box-shadow: 0 6px 0 var(--floor-2); }
+  .pic { position: relative; border-radius: 12px; overflow: hidden; min-height: 220px; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .listen { position: absolute; right: 12px; bottom: 12px; width: 68px; height: 68px; border-radius: 50%; background: var(--ember); color: oklch(0.22 0.05 50);
+            display: grid; place-items: center; font-size: 1.9rem; box-shadow: 0 5px 0 var(--ember-deep); }
+  .q { font-size: clamp(1.7rem, 6vw, 2.2rem); font-weight: 700; text-align: center; text-wrap: balance; line-height: 1.3; }
+  .q mark { background: oklch(0.9 0.09 75); color: var(--ink); padding: 0 .25em; border-radius: 6px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answers button { min-height: 96px; border-radius: 16px; background: var(--cube); color: var(--cube-ink); display: grid; place-items: center; gap: 4px;
+                    font-weight: 900; font-size: 1.25rem; box-shadow: 0 6px 0 oklch(0.78 0.04 55); }
+  .answers button:active { translate: 0 4px; box-shadow: 0 2px 0 oklch(0.78 0.04 55); }
+  .answers svg { font-size: 2.2rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".9"/><circle cx="15" cy="15" r=".9"/><circle cx="15" cy="9" r=".9"/><circle cx="9" cy="15" r=".9"/></symbol>
+  <symbol id="i-ear-yes" viewBox="0 0 24 24"><path d="M7 15.5c0 2.5 1.6 4.5 4 4.5 2 0 3-1.4 3-3 0-2.5 3-3.2 3-7a5 5 0 0 0-10 0"/><path d="M10 10a2 2 0 0 1 4 0"/><path d="M15.5 18.5l2 2 4-4.5"/></symbol>
+  <symbol id="i-ear-no" viewBox="0 0 24 24"><path d="M7 15.5c0 2.5 1.6 4.5 4 4.5 2 0 3-1.4 3-3 0-2.5 3-3.2 3-7a5 5 0 0 0-10 0"/><path d="M10 10a2 2 0 0 1 4 0"/><path d="M16.5 16.5l4 4M20.5 16.5l-4 4"/></symbol>
+</svg>
+
+<main class="room" id="home">
+  <header class="top">
+    <div class="who"><b aria-hidden="true">L</b>Chez Kaya et Léa</div>
+    <button class="adult" aria-label="Espace adulte"><svg class="i"><use href="#i-gear"/></svg></button>
+  </header>
+
+  <div class="window" aria-hidden="true"><img src="img/r_first-640.webp" alt=""></div>
+
+  <button class="door" aria-label="Partir à l'aventure : le son m">
+    <span class="cube read" aria-hidden="true">m</span>
+    <span><strong>Partir à l'aventure</strong><small>le son « m »</small></span>
+  </button>
+
+  <section class="shelf" aria-labelledby="t-shelf">
+    <h2 id="t-shelf"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Touche un cube pour l'entendre</h2>
+    <div class="plank">
+      <button class="cube read" aria-label="Écouter le son a">a</button>
+      <button class="cube read" aria-label="Écouter le son i">i</button>
+      <button class="cube read" aria-label="Écouter le son o">o</button>
+      <button class="cube read" aria-label="Écouter le son l">l</button>
+      <span class="gap" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="floor" aria-label="Kaya">
+    <div class="nest"><img src="img/kaya-idle-34.png" alt=""></div>
+    <div class="bubble"><button class="say" aria-label="Réécouter Kaya"><svg class="i"><use href="#i-sound"/></svg></button><span>Il manque un cube sur l'étagère. On va chercher « m » ?</span></div>
+  </section>
+
+  <nav class="dock" aria-label="Autres activités">
+    <button><img class="thumb" src="img/r_first-640.webp" alt="">Mes cartes</button>
+    <button><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>Jeux libres</button>
+  </nav>
+</main>
+
+<main class="lesson" id="lesson" hidden>
+  <header>
+    <button class="close" aria-label="Rentrer à la tanière"><svg class="i"><use href="#i-close"/></svg></button>
+    <div class="row" role="img" aria-label="Question 3 sur 8"><i class="ok"></i><i class="ok"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mini" aria-hidden="true"><img src="img/kaya-idle-face.png" alt=""></div>
+  </header>
+  <section class="sheet">
+    <div class="pic"><img src="img/son-m-640.webp" alt="Une moto">
+      <button class="listen" aria-label="Écouter le mot"><svg class="i"><use href="#i-sound"/></svg></button></div>
+    <p class="q read">Entends-tu <mark>m</mark> dans moto&nbsp;?</p>
+  </section>
+  <div class="answers">
+    <button><svg class="i" aria-hidden="true"><use href="#i-ear-yes"/></svg>Oui</button>
+    <button><svg class="i" aria-hidden="true"><use href="#i-ear-no"/></svg>Non</button>
+  </div>
+</main>
+
+<script>
+  if (new URLSearchParams(location.search).get('vue') === 'lecon') { home.hidden = true; lesson.hidden = false; }
+</script>
+</body>
+</html>
