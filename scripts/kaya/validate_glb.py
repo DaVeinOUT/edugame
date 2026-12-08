@@ -7,7 +7,10 @@ from pathlib import Path
 
 p=argparse.ArgumentParser()
 p.add_argument('file', type=Path)
+p.add_argument('--joints', type=int, default=14)
+p.add_argument('--max-bytes', type=int, default=2*1024*1024)
 args=p.parse_args()
+JOINTS=args.joints
 raw=args.file.read_bytes()
 magic,version,length=struct.unpack_from('<III',raw)
 assert magic==0x46546c67 and version==2 and length==len(raw),'Invalid GLB header'
@@ -38,8 +41,8 @@ def accessor(index):
 
 assert len(g.get('skins',[]))==1,'A real shared skin is required'
 skin=g['skins'][0]
-assert len(skin['joints'])==14
-assert len(accessor(skin['inverseBindMatrices']))==14
+assert len(skin['joints'])==JOINTS,len(skin['joints'])
+assert len(accessor(skin['inverseBindMatrices']))==JOINTS
 clips={a['name']:a for a in g.get('animations',[])}
 expected={'idle','greeting','attentive','speaking','helping','encouraging','celebrating','resting'}
 assert set(clips)==expected,(set(clips),expected)
@@ -51,7 +54,7 @@ for mesh in g['meshes']:
         triangles+=(len(accessor(primitive['indices'])) if 'indices' in primitive else len(positions))//3
         assert 'JOINTS_0' in attributes and 'WEIGHTS_0' in attributes,mesh['name']
         for joints,weights in zip(accessor(attributes['JOINTS_0']),accessor(attributes['WEIGHTS_0'])):
-            assert all(0<=int(j)<14 for j in joints)
+            assert all(0<=int(j)<JOINTS for j in joints)
             assert all(w>=0 for w in weights)
             assert abs(sum(weights)-1)<.001
             weighted+=1
@@ -68,7 +71,7 @@ assert any(
     if 'upperarm.R' in g['nodes'][c['target']['node']].get('name','')
 ), 'The greeting must move an actual paw, not only contain empty keyframes'
 assert triangles<50000,triangles
-assert len(raw)<2*1024*1024,len(raw)
-print(json.dumps({'file':str(args.file),'bytes':len(raw),'skins':1,'joints':14,
+assert len(raw)<args.max_bytes,len(raw)
+print(json.dumps({'file':str(args.file),'bytes':len(raw),'skins':1,'joints':JOINTS,
  'triangles':triangles,'exportedVertices':vertices,'weightedVertices':weighted,
  'clipsSeconds':durations,'embeddedImages':len(g.get('images',[]))},indent=2))

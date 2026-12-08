@@ -3,7 +3,7 @@ import * as T from '../vendor/three/three.module.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { createKayaAnimator } from './kaya-animation.js';
 
-const MODEL_URL = new URL('../../assets/kaya/kaya-production-v2.glb', import.meta.url);
+const MODEL_URL = new URL('../../assets/kaya/kaya-production-v3.glb', import.meta.url);
 
 function disposeScene(scene) {
   const geometries = new Set(), materials = new Set(), textures = new Set(), skeletons = new Set();
@@ -83,7 +83,11 @@ export async function createKaya3D(host, onFailure, { signal } = {}) {
   const box = new T.Box3().setFromObject(gltf.scene);
   const size = box.getSize(new T.Vector3());
   const center = box.getCenter(new T.Vector3());
-  const scale = 2.65 / Math.max(size.y, size.x, .1);
+  // A deep model (long body, tail) brings the face closer to the camera: perspective
+  // enlarges it. Shrink partly by that factor so ears and paws stay inside the canvas.
+  const fitted = 2.65 / Math.max(size.y, size.x, .1);
+  const front = (box.max.z - center.z) * fitted;
+  const scale = fitted / (1 + .6 * (5.4 / Math.max(.5, 5.4 - front) - 1));
   const framing = { bounds: { min: box.min.toArray(), max: box.max.toArray(), size: size.toArray() }, scale };
   gltf.scene.scale.setScalar(scale);
   gltf.scene.position.copy(center.multiplyScalar(-scale));

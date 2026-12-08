@@ -4,14 +4,16 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { startServer } from '../../tests/e2e/server.mjs';
-const out = resolve(process.argv[2] || 'docs/verification/2026-10-26/kaya-v2/runtime');
+const out = resolve(process.argv[2] || 'docs/verification/2026-12-08/kaya-v3/runtime');
 await mkdir(out, { recursive: true });
 const { server, url } = await startServer();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
 try {
+  // KAYA_NO_VIDEO=1 : images seulement, quand le binaire vidéo de Playwright n'est pas installé.
+  const withVideo = !process.env.KAYA_NO_VIDEO;
   const context = await browser.newContext({ viewport: { width: 390, height: 844 },
-    recordVideo: { dir: out, size: { width: 390, height: 844 } } });
+    ...(withVideo ? { recordVideo: { dir: out, size: { width: 390, height: 844 } } } : {}) });
   const page = await context.newPage(); const errors = [], timeline = [];
   const startedAt = Date.now();
   page.on('pageerror', error => errors.push(error.message));
@@ -70,11 +72,13 @@ try {
   await page.click('text=C\'est parti'); await page.locator('.choice:not([disabled])').first().click();
   await page.waitForSelector('.dots i.ok, .dots i.ko');
   await page.screenshot({ path: `${out}/exercice.png`, fullPage: true });
-  const video = page.video(); await context.close();
-  await video.saveAs(`${out}/animations-parcours.webm`);
-  const originalVideo = await video.path();
-  if (originalVideo !== `${out}/animations-parcours.webm`) await rm(originalVideo);
-  const assetHash = createHash('sha256').update(await readFile(new URL('../../assets/kaya/kaya-production-v2.glb', import.meta.url))).digest('hex');
+  const video = withVideo ? page.video() : null; await context.close();
+  if (video) {
+    await video.saveAs(`${out}/animations-parcours.webm`);
+    const originalVideo = await video.path();
+    if (originalVideo !== `${out}/animations-parcours.webm`) await rm(originalVideo);
+  }
+  const assetHash = createHash('sha256').update(await readFile(new URL('../../assets/kaya/kaya-production-v3.glb', import.meta.url))).digest('hex');
   await writeFile(`${out}/proof.json`, JSON.stringify({ assetHash, viewport: '390×844', browser: await browser.version(),
     timeline, transitions, errors, note: 'Les réactions techniques et les actions réelles sont distinguées dans timeline. Transitions échantillonnées après contrôles réels.' }, null, 2));
   if (errors.length) throw new Error(errors.join('\n'));

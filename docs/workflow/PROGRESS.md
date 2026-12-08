@@ -1,5 +1,43 @@
 # État de reprise — EDUCA
 
+## 8 décembre 2026 — Kaya v3 : modèle IA retouché, gréé et animé
+
+Demande du porteur : « Kaya est laid ». La v2 (volumes assemblés à la main) est
+remplacée dans le jeu par `assets/kaya/kaya-production-v3.glb` ; la v2 est
+archivée intacte (`docs/design/kaya-compagnon/production/v2/kaya-production-v2.glb`,
+sha256 vérifié par test), hors du site et du précache.
+
+- Génération : SAM 3D (Meta) via Higgsfield depuis la fiche, 1 crédit accordé.
+  Brut conservé : `production/v3/kaya-sam3d-source.glb`.
+- `scripts/kaya/build_v3.py` (Blender 4.5.9, rejouable) : pelage repassé de
+  métallique (`metallic 1`, aurait été presque noir dans Three.js) à mat ;
+  crête réduite en mèche ; queue enroulée à bout sombre ; paupières lisses
+  `Eyelid L/R` avec `BlinkHalf`/`Blink` (une seule matière : sinon Three.js
+  scinde l'objet et le test du repos ne trouve plus les paupières) ; 16 os,
+  poids par régions ; 8 clips. 2 180 656 octets, 18 006 triangles.
+- `js/ui/kaya-3d.js` : échelle corrigée par la profondeur du modèle (tête
+  rapprochée par la perspective, oreilles coupées avant correction).
+- Salut retouché : patte levée vers l'avant et l'extérieur, coussinet visible de
+  face ; pointes sous le pied supprimées (zone de poids du pied élargie au sol).
+- `scripts/kaya/validate_glb.py` : `--joints`, `--max-bytes`.
+  `capture-runtime.mjs` : `KAYA_NO_VIDEO=1` (binaire ffmpeg de Playwright absent,
+  téléchargement non fait).
+- Tests : `kaya-asset.test.mjs` (v3 validé, archives v1/v2 par hash, aucune
+  matière métallique, paupières présentes) ; e2e : 16 os.
+
+Résultats exécutés : `npm test` **161/161** ; Brave `npm run test:e2e`
+**47/47** (un premier passage avait échoué sur les paupières scindées, corrigé) ;
+`npm run release` puis `--check` : **educa-d2e0674bec, 405 fichiers**, à jour.
+Captures réelles : `docs/verification/2026-12-08/kaya-v3/runtime/` (aucune
+erreur console, 7 clips joués). Doc : `production/v3/README.md`.
+
+Limites : poids par régions sans retouche manuelle ; bouche peinte (la parole
+bouge le menton) ; visage IA légèrement asymétrique ; licence d'usage SAM 3D et
+conditions Higgsfield non relues ; validation visuelle par le porteur à faire.
+
+Prochaine action exacte : propositions de design de l'accueil et du parcours
+enfant (demande du porteur : rien de générique, donner envie de revenir).
+
 ## 8 décembre 2026 — lot 6 : grille des sons honnête et lisible sans couleur
 
 Branche `claude/reprise-projet-e02082` partie de main `4fc52e2`. Incrément du

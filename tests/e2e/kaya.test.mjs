@@ -147,7 +147,7 @@ test('Kaya : le vrai salut anime un os et le repos réduit neutralise le fondu',
     await page.waitForTimeout(400);
     const second = await page.$eval('[data-kaya-canvas]', c => c._kayaInspect());
     assert.equal(first.clip, 'greeting');
-    assert.equal(Object.keys(first.bones).length, 14);
+    assert.equal(Object.keys(first.bones).length, 16);
     const paw = Object.keys(first.bones).find(name => /upperarm.*R/.test(name));
     assert.ok(paw); assert.notDeepEqual(first.bones[paw], second.bones[paw], 'la patte du skin change réellement de pose');
     await page.locator('.kaya-options summary').click();

@@ -14,8 +14,8 @@ import { SOUND_FILES } from '../../js/data/sounds.js';
 import { CARD_ART } from '../../js/data/card-art.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const out = resolve(process.argv[2] || join(root, 'docs/verification/2026-10-26/kaya-v2/compatibility'));
-const modelPath = 'assets/kaya/kaya-production-v2.glb';
+const out = resolve(process.argv[2] || join(root, 'docs/verification/2026-12-08/kaya-v3/compatibility'));
+const modelPath = 'assets/kaya/kaya-production-v3.glb';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const exists = path => access(path).then(() => true, () => false);
 const report = { modelPath, startedAt: new Date().toISOString(), engines: [],

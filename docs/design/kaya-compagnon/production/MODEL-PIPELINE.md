@@ -1,8 +1,15 @@
 # Kaya : source sculptable, rig et export local
 
-## Itération courante — v2, 26 octobre 2026
+## Itération courante — v3, 8 décembre 2026
 
-Le jeu charge désormais `assets/kaya/kaya-production-v2.glb`, retouché à partir
+Le jeu charge désormais `assets/kaya/kaya-production-v3.glb` : maillage généré
+par IA (SAM 3D) depuis la fiche, puis retouché, gréé et animé par
+`scripts/kaya/build_v3.py`. [Provenance, procédure et limites v3](v3/README.md).
+Le GLB v2 est archivé intact dans `v2/`, hors du site et du précache.
+
+## Itération précédente — v2, 26 octobre 2026
+
+La v2 (`v2/kaya-production-v2.glb`) a été retouchée à partir
 du `.blend` v1 existant. [Procédure et limites v2](v2/README.md).
 Le `.blend` v1 et son GLB sont archivés ici, hors du site et du précache.
 Les détails de construction v1 ci-dessous restent un historique ; leur
