@@ -6,7 +6,7 @@ import { buildCurriculum } from '../../js/core/curriculum.js';
 import { buildLevels } from '../../js/core/levels.js';
 import { newProfile } from '../../js/core/schema.js';
 import { localDay } from '../../js/core/time.js';
-import { classRows, toCSV } from '../../js/core/report.js';
+import { classRows, toCSV, soundGrid, SOUND_STATES } from '../../js/core/report.js';
 
 const cur = buildCurriculum(CUR);
 const L = buildLevels(LEVELS);
@@ -42,4 +42,41 @@ test('export tableur : séparateur ;, accents, guillemets, et jamais de formule'
   assert.equal(lines.length, 3);
   assert.ok(lines[1].startsWith('"Zoé; la ""grande""";812;Fou;'));
   assert.ok(lines[2].startsWith('"\'=HYPERLINK(""x"")";'), lines[2]);
+});
+
+/* Grille des sons du tableau adulte : chaque case repose sur la compétence
+   précise de l'étape, jamais sur un phonème partagé avec d'autres graphies. */
+const rec = b => ({ b, due: 0, s: b + 1, k: b, last: 0 });
+const stateOf = (grid, show) => grid.find(c => c.show === show).state;
+
+test('grille des sons : un son entendu ne colore pas les graphies voisines', () => {
+  const grid = soundGrid(cur, { 'pa:o': rec(5) });
+  for (const show of ['o', 'au', 'eau']) {
+    assert.equal(stateOf(grid, show), 'few', `${show} : son repéré à l'oral, graphie non observée`);
+  }
+  assert.equal(stateOf(grid, 'a'), 'none');
+  assert.ok(grid.every(c => c.state !== 'm3'), 'aucune maîtrise déduite de l\'écoute seule');
+});
+
+test('grille des sons : la reconnaissance de la lettre fixe l\'état de l\'étape', () => {
+  const grid = soundGrid(cur, { 'snd:o': rec(4), 'snd:au': rec(2), 'snd:eau': rec(1), 'pa:o': rec(5) });
+  assert.deepEqual(['o', 'au', 'eau'].map(s => stateOf(grid, s)), ['m3', 'm2', 'm1']);
+});
+
+test('grille des sons : une règle exige plusieurs mots lus de l\'étape', () => {
+  const s = cur.steps.findIndex(x => x.id === 'g-j');
+  const words = cur.newWordsAt(s).map(w => w.text);
+  assert.equal(stateOf(soundGrid(cur, { [`rd:${words[0]}`]: rec(5), 'pa:j': rec(5) }), 'ge gi'), 'few', 'un seul mot : données insuffisantes');
+  assert.equal(stateOf(soundGrid(cur, { [`rd:${words[0]}`]: rec(5), [`bd:${words[1]}`]: rec(4) }), 'ge gi'), 'm3');
+  assert.equal(stateOf(soundGrid(cur, { [`rd:${words[0]}`]: rec(5), [`rd:${words[1]}`]: rec(1) }), 'ge gi'), 'm2');
+  assert.equal(stateOf(soundGrid(cur, {}), 'ge gi'), 'none');
+});
+
+test('grille des sons : chaque état a un libellé texte, pas seulement une couleur', () => {
+  const grid = soundGrid(cur, { 'snd:a': rec(5), 'snd:i': rec(2), 'snd:l': rec(1), 'pa:o': rec(3) });
+  assert.equal(grid.length, cur.steps.length);
+  for (const c of grid) {
+    assert.ok(SOUND_STATES[c.state]?.label, `${c.show} : état ${c.state} sans libellé`);
+    assert.match(c.label, new RegExp(`^« ${c.show.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} » : `));
+  }
 });

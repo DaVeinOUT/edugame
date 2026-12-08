@@ -229,6 +229,46 @@ test('vue de la classe : accessible, et le tableur exporté est lisible', async 
   await context.close();
 });
 
+test('suivi d\'un enfant : grille des sons lisible sans les couleurs, courbes résumées en texte', async () => {
+  const { context, page } = await open();
+  await page.goto(url);
+  await page.evaluate(() => {
+    const now = Date.now();
+    const id = 'psuivi001';
+    const day = n => new Date(now - n * 86400000).toLocaleDateString('sv-SE');
+    const rec = b => ({ b, due: now, s: b + 2, k: b, last: now });
+    localStorage.setItem('educa2:device', JSON.stringify({
+      schema: 2, createdAt: now, voice: null, muted: true, activeId: id, order: [id], classStep: null, dailyMinutes: 0, errors: [],
+    }));
+    localStorage.setItem(`educa2:p:${id}`, JSON.stringify({
+      id, createdAt: now, name: 'Léa', avatar: '🦊', age: '7-9', universe: 'jungle', path: { open: 8, stars: {} },
+      mem: { 'snd:a': rec(5), 'snd:i': rec(2), 'snd:l': rec(1), 'pa:o': rec(5) },
+      elo: { theta: 0.2, v: 0.4, n: 30, peak: 640, lastAt: now, history: [[day(3), 600, -0.1], [day(2), 620, 0], [day(0), 640, 0.2]] },
+      stats: { sessions: 3, answers: 30, correct: 24, seconds: 1500, days: { [day(0)]: 600, [day(2)]: 900 }, confusions: {} },
+    }));
+  });
+  await page.reload();
+  await page.waitForSelector('.btn-play');
+  await page.click('button[aria-label="Espace des grands"]');
+  const words = (await page.textContent('.panel .h1')).split(',').map(w => w.trim());
+  for (const w of words) await page.click(`.gate-pad button:text-is("${WORDS.indexOf(w)}")`);
+  await page.waitForSelector('.mastery');
+  const problems = await audit(page, 'suivi de l\'enfant');
+  const cells = await page.$$eval('.mastery > li', lis => Object.fromEntries(lis.map(li => [li.firstChild.textContent, li.querySelector('.sr-only').textContent])));
+  assert.equal(cells.a, '« a » : maîtrisé');
+  assert.equal(cells.i, '« i » : en cours');
+  assert.equal(cells.l, '« l » : à revoir');
+  assert.equal(cells.o, '« o » : données insuffisantes', 'son entendu, lettre jamais reconnue');
+  assert.equal(cells.eau, '« eau » : données insuffisantes', 'le son /o/ ne colore pas « eau »');
+  assert.equal(cells.m, '« m » : pas encore vu');
+  const text = await page.evaluate(() => document.body.innerText);
+  assert.match(text, /maîtrisé : 1 · en cours : 1 · à revoir : 1 · données insuffisantes : 3 · pas encore vu : \d+\./);
+  assert.match(text, /Sur les 3 dernières séances, Élo affiché : de 600 à 640/);
+  assert.match(text, /Sur les 14 derniers jours : 2 jours de jeu, 25 minutes au total, 15 minutes au plus en un jour\. Aujourd'hui : 10 min\./);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
 test('pages publiques (guide de l\'enseignant, confidentialité) : accessibles', async () => {
   const { context, page } = await open();
   const problems = [];

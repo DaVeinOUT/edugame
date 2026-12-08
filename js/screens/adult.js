@@ -11,10 +11,9 @@
 
 import { h, append } from '../ui/dom.js';
 import { display, toPoints, titleFor } from '../core/elo.js';
-import { isMastered } from '../core/srs.js';
 import { localDay } from '../core/time.js';
 import { openLevels, moduleRecord, controlePassed } from '../core/levels.js';
-import { classRows, toCSV, CLASS_COLUMNS, supportReport } from '../core/report.js';
+import { classRows, toCSV, CLASS_COLUMNS, supportReport, soundGrid, SOUND_STATES } from '../core/report.js';
 import { AVATARS, UNIVERSES, AGES, cleanName } from '../core/schema.js';
 import { toast } from '../ui/fx.js';
 import { hashPin, checkPin, isPin, PIN_LENGTH } from '../core/pin.js';
@@ -181,7 +180,9 @@ function curve(history) {
   const line = (sel, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ''} points="${pts.map((e, i) => `${x(i).toFixed(1)},${y(sel(e)).toFixed(1)}`).join(' ')}"/>`;
   const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la force de lecture">
     ${line(e => e[1], '#d97706', false)}${line(e => toPoints(e[2]), '#6366f1', true)}</svg>`;
-  return h('div', null, h('div', { html: svg }),
+  const first = pts[0]; const last = pts[pts.length - 1];
+  const summary = `Sur les ${pts.length} dernières séances, Élo affiché : de ${first[1]} à ${last[1]} ; estimation du moment : de ${toPoints(first[2])} à ${toPoints(last[2])}.`;
+  return h('div', null, h('div', { html: svg }), h('p', null, summary),
     h('p', { class: 'note' }, 'Trait plein : Élo affiché à l\'enfant (record, ne baisse jamais). Pointillés : estimation du moment, qui sert à choisir les exercices.'));
 }
 
@@ -194,7 +195,12 @@ function daysBars(days) {
   }
   const max = Math.max(10, ...out);
   const bars = out.map((m, i) => `<rect x="${i * 22 + 4}" y="${100 - (m / max) * 90}" width="16" height="${(m / max) * 90}" rx="4" fill="#7c3aed"/>`).join('');
-  return h('div', { html: `<svg class="chart" viewBox="0 0 312 104" role="img" aria-label="Minutes de jeu par jour, 14 derniers jours">${bars}</svg>` });
+  const played = out.filter(m => m > 0);
+  const summary = played.length
+    ? `Sur les 14 derniers jours : ${played.length} jour${played.length > 1 ? 's' : ''} de jeu, ${out.reduce((a, b) => a + b, 0)} minutes au total, ${Math.max(...out)} minutes au plus en un jour. Aujourd'hui : ${out[13]} min.`
+    : 'Aucune minute de jeu sur les 14 derniers jours.';
+  return h('div', null, h('div', { html: `<svg class="chart" viewBox="0 0 312 104" role="img" aria-label="Minutes de jeu par jour, 14 derniers jours">${bars}</svg>` }),
+    h('p', null, summary));
 }
 
 /* Les niveaux des grands : ce qui est ouvert, les étoiles des modules, les contrôles. */
@@ -221,11 +227,11 @@ function progressTab(p, ctx) {
   const { title } = titleFor(shown);
   const sigma = Math.sqrt(p.elo.v);
   const step = cur.step(p.path.open);
-  const grid = h('div', { class: 'mastery' }, cur.steps.map(s => {
-    const rec = p.mem[`snd:${s.id}`] || p.mem[`pa:${s.ph}`];
-    const cls = !rec ? '' : isMastered(rec) ? 'm3' : rec.b >= 2 ? 'm2' : 'm1';
-    return h('span', { class: cls, title: s.show }, s.show);
-  }));
+  const cells = soundGrid(cur, p.mem);
+  const grid = h('ul', { class: 'mastery', 'aria-label': 'État de chaque son du chemin' }, cells.map(c => h('li', { class: c.state, title: c.label },
+    h('span', { 'aria-hidden': 'true' }, c.show), SOUND_STATES[c.state].mark ? h('span', { class: 'mark', 'aria-hidden': 'true' }, SOUND_STATES[c.state].mark) : null,
+    h('span', { class: 'sr-only' }, c.label))));
+  const counts = Object.keys(SOUND_STATES).map(k => [k, cells.filter(c => c.state === k).length]).filter(([, n]) => n);
   const conf = Object.entries(p.stats.confusions || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const readable = cur.readableAt(p.path.open).slice(-3).map(w => w.text);
   const minutes = Math.round((p.stats.seconds || 0) / 60);
@@ -243,7 +249,9 @@ function progressTab(p, ctx) {
     section('Le chemin',
       h('p', null, `Étape ${p.path.open + 1} sur ${cur.steps.length} : le son « ${step.show} ». Étoiles : ${Object.values(p.path.stars).reduce((a, b) => a + b, 0)}.`),
       grid,
-      h('p', { class: 'note' }, 'Vert : maîtrisé (réussi plusieurs jours de suite) · Jaune : en cours · Orange : à revoir · Gris : pas encore vu.')),
+      h('p', null, counts.map(([k, n]) => `${SOUND_STATES[k].label} : ${n}`).join(' · ') + '.'),
+      h('p', { class: 'note' }, '✓ maîtrisé (réussi plusieurs jours de suite) · ◐ en cours · ↺ à revoir · … données insuffisantes · case vide : pas encore vu. '
+        + 'Une règle (« ge gi », « s = z »…) se juge sur au moins deux mots de l\'étape, lus ou écrits. Un son reconnu à l\'oral ne prouve pas la lecture de ses différentes écritures (o, au, eau).')),
     levelsSection(p, ctx, shown),
     section('Points de vigilance',
       conf.length

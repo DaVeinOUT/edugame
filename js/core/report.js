@@ -10,6 +10,7 @@ import { display, titleFor } from './elo.js';
 import { localDay } from './time.js';
 import { openLevels, phonicsDone } from './levels.js';
 import { supportSummary } from './support.js';
+import { isMastered } from './srs.js';
 
 const WEEK_DAYS = 7;
 
@@ -19,6 +20,51 @@ export const CLASS_COLUMNS = Object.freeze([
   ['lastDay', 'Dernière séance'], ['watch', 'À surveiller'],
   ['supportCoverage', 'Réponses détaillées'], ['supportSuccess', 'Réussites détaillées'],
 ]);
+
+/* États de la grille des sons. Le symbole double la couleur : l'état se lit
+   sans distinguer les teintes, et le libellé est donné aux lecteurs d'écran. */
+export const SOUND_STATES = Object.freeze({
+  m3: { mark: '✓', label: 'maîtrisé' },
+  m2: { mark: '◐', label: 'en cours' },
+  m1: { mark: '↺', label: 'à revoir' },
+  few: { mark: '…', label: 'données insuffisantes' },
+  none: { mark: '', label: 'pas encore vu' },
+});
+
+const LETTER_KINDS = new Set(['voyelle', 'longue', 'courte', 'complexe']);
+const CONTRAST_MEMBERS = ['b', 'd', 'p', 'qu'];   // comme les exercices de contraste (core/session.js)
+const MIN_WORDS = 2;   // une règle se juge sur plusieurs mots, pas sur un seul
+
+function levelOf(recs) {
+  if (recs.every(isMastered)) return 'm3';
+  return recs.reduce((sum, r) => sum + r.b, 0) / recs.length >= 2 ? 'm2' : 'm1';
+}
+
+/**
+ * Grille des sons du tableau adulte, fondée sur la compétence précise de chaque étape :
+ * reconnaissance de la lettre (snd:), ou lecture/écriture de plusieurs mots de l'étape
+ * pour les règles. Un son entendu (pa:) est partagé par plusieurs graphies (o, au, eau) :
+ * il ne prouve la reconnaissance d'aucune et donne au plus « données insuffisantes ».
+ */
+export function soundGrid(cur, mem = {}) {
+  const seen = key => (mem[key]?.s > 0 || mem[key]?.b > 0 ? mem[key] : null);
+  return cur.steps.map((step, index) => {
+    let recs;
+    let needed = 1;
+    if (LETTER_KINDS.has(step.kind) && !step.show.includes(' ')) recs = [seen(`snd:${step.id}`)];
+    else if (step.kind === 'contraste') {
+      recs = CONTRAST_MEMBERS.filter(id => cur.stepById(id)).map(id => seen(`snd:${id}`));
+      needed = recs.length;
+    } else {
+      recs = cur.newWordsAt(index).map(w => seen(`rd:${w.text}`) || seen(`bd:${w.text}`));
+      needed = MIN_WORDS;
+    }
+    const found = recs.filter(Boolean);
+    const state = found.length >= needed ? levelOf(found)
+      : found.length || (step.ph && seen(`pa:${step.ph}`)) ? 'few' : 'none';
+    return { show: step.show, state, label: `« ${step.show} » : ${SOUND_STATES[state].label}` };
+  });
+}
 
 /** Les intitulés restent prudents : aucune maîtrise n’est déduite du journal. */
 export function supportReport(profile) {

@@ -460,11 +460,13 @@ body.u-space .level-head .grade { color: #c4b5fd; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }
 .seg button { min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--card-edge); background: var(--card); font-weight: 800; cursor: pointer; }
 .seg button[aria-pressed="true"] { border-color: var(--brand); background: #ede9fe; color: #3b0764; }
-.mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
-.mastery span {
-  display: grid; place-items: center; min-height: 54px; border-radius: 14px; font-family: var(--read-font); font-weight: 700;
+.mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.mastery > li {
+  position: relative; display: grid; place-items: center; min-height: 54px; border-radius: 14px; font-family: var(--read-font); font-weight: 700;
   font-size: 1.15rem; background: #eef0f3; color: #4b5563; border: 2px solid transparent; text-align: center; line-height: 1.05;
 }   /* fond plein : lisible aussi dans les mondes sombres (6:1) */
+.mastery .mark { position: absolute; top: 2px; right: 6px; font-family: system-ui, sans-serif; font-size: .8rem; line-height: 1; }
+.mastery .few { border: 2px dashed #9ca3af; }
 .mastery .m1 { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
 .mastery .m2 { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 .mastery .m3 { background: #dcfce7; color: #166534; border-color: #86efac; }

@@ -1,5 +1,45 @@
 # État de reprise — EDUCA
 
+## 8 décembre 2026 — lot 6 : grille des sons honnête et lisible sans couleur
+
+Branche `claude/reprise-projet-e02082` partie de main `4fc52e2`. Incrément du
+lot 6 issu de l’audit (A12 accessibilité des courbes, B01 grille fondée sur la
+compétence précise). Aucune donnée persistée ni identifiant modifié.
+
+**Défaut reproduit avant correction** : avec une seule observation orale
+`pa:o` (boîte 5), l’ancienne grille affichait « o », « au » et « eau » comme
+maîtrisés. Un son entendu était partagé par toutes ses graphies (13 phonèmes
+concernés, ex. é/es/er/et/ez) et l’état ne se lisait que par la couleur.
+
+- `js/core/report.js` : `soundGrid(cur, mem)` et `SOUND_STATES`. Étape lettre :
+  seule la reconnaissance `snd:` de cette lettre compte. Règle ou mot : au moins
+  **deux** mots de l’étape lus ou écrits (`rd:`/`bd:`). Contraste b/d/p/qu : les
+  quatre lettres. Une écoute `pa:` seule donne au plus « données insuffisantes ».
+- `js/screens/adult.js` + `css/app.css` : liste `ul/li`, symbole visible par
+  état (✓ ◐ ↺ …, bord pointillé), libellé pour lecteur d’écran, décompte texte
+  par état, légende expliquant la règle. Courbe d’Élo et barres de 14 jours
+  doublées d’un résumé texte.
+- Tests : 4 unitaires dans `tests/unit/report.test.mjs` ; 1 parcours
+  navigateur dans `tests/e2e/a11y.test.mjs` (profil semé, axe WCAG 2.2 AA,
+  libellés des cases, décomptes et résumés).
+
+Résultats exécutés : `npm test` **160/160** ; nouveau parcours seul réussi ;
+Brave `npm run test:e2e` **47/47**, aucun ignoré (46 + le nouveau). `npm run
+release` puis `--check` : cache **educa-50cd7c02db, 405 fichiers**, à jour.
+`git diff --check` propre ; diff relu (accord des décomptes corrigé).
+
+Limite d’environnement : dans le sandbox de cette session, Brave ne démarre pas
+et l’ouverture d’un port local est refusée (`EPERM`) ; les parcours navigateur
+ont été exécutés hors sandbox. Blender n’est plus monté (`/Volumes/Blender`
+absent) : l’affinage artistique de Kaya n’a pas été repris dans ce lot.
+
+Prochaine action exacte : remonter Blender 4.5.9 portable (procédure dans
+`docs/design/kaya-compagnon/production/MODEL-PIPELINE.md`, téléchargement à
+autoriser) pour affiner les yeux ouverts de Kaya sur une nouvelle source v3 ;
+sinon poursuivre le lot 6 sur B02 (historique lisible des décisions de
+révision, « on revoit b/d : 3 confusions récentes »). Essais matériels et
+validation pédagogique toujours non réalisés.
+
 ## 26 octobre 2026 — Kaya, itération artistique 2 intégrée
 
 Code et preuves commités et poussés sur **main : `9fbf716`**. La CI de ce commit

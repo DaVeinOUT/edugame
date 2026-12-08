@@ -10,7 +10,7 @@
    ============================================================ */
 
 /* <release> — généré par scripts/release.mjs, ne pas éditer à la main */
-const CACHE_NAME = 'educa-20de197a2b';
+const CACHE_NAME = 'educa-50cd7c02db';
 const ASSETS = [
   './',
   './assets/cards/r_first-160.webp',
