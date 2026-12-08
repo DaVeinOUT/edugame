@@ -8,10 +8,9 @@
    ============================================================ */
 
 import { h } from '../ui/dom.js';
-import { eloBadge } from '../ui/elo.js';
 import { display } from '../core/elo.js';
 import {
-  openLevels, moduleOpen, moduleRecord, controlePassed, nextModule, MIN_PHONICS_STEP,
+  openLevels, moduleOpen, moduleRecord, controlePassed, nextModule,
 } from '../core/levels.js';
 import { skillIcon } from '../activities/text.js';
 
@@ -20,8 +19,8 @@ const starsText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 /** Comment s'ouvre un niveau encore fermé (dit simplement). */
 function howToOpen(lv) {
   return lv.index === 0
-    ? `S'ouvre à la fin du chemin des sons, ou à ${lv.unlockElo} points (après le son n° ${MIN_PHONICS_STEP + 1}).`
-    : `S'ouvre en réussissant le contrôle du niveau d'avant, ou à ${lv.unlockElo} points.`;
+    ? 'S\'ouvre à la fin du chemin des sons.'
+    : 'S\'ouvre en réussissant le contrôle du niveau d\'avant.';
 }
 
 export const levels = {
@@ -74,7 +73,6 @@ export const levels = {
       h('div', { class: 'topbar' },
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Retour', onclick: () => router.back() }, '←'),
         h('h1', { class: 'title' }, 'Les niveaux')),
-      h('div', { class: 'row centered' }, eloBadge(points, () => router.go('ladder'))),
       L.levels.length
         ? h('div', { class: 'levels' }, cards)
         : h('p', { class: 'panel center' }, 'Les niveaux des grands arrivent bientôt !'));

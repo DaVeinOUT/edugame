@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './server.mjs';
+import { quiet } from './quiet.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 let server, url, browser;
 before(async () => {
   ({ server, url } = await startServer(ROOT));
   // Software WebGL allows an actual GPU pipeline in headless CI, not a canvas mock.
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
-    args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+  browser = quiet(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ['--no-sandbox', '--mute-audio', '--enable-unsafe-swiftshader'] }));
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -66,10 +67,11 @@ test('Kaya : vrai maillage WebGL dans le parcours, une seule scène et réaction
     assert.match(rendered.version, /WebGL 2/); assert.ok(rendered.pixel[3] > 0, 'un fragment du maillage est réellement dessiné');
     assert.ok(rendered.width <= 512); assert.equal(rendered.hidden, 'true');
     await page.setViewportSize({ width: 390, height: 360 });
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    // Faire sortir Kaya de l'écran quelle que soit la mise en page : place temporaire sous le contenu, puis défilement.
+    await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; scrollTo(0, document.documentElement.scrollHeight); });
     await page.waitForFunction(() => document.querySelector('[data-kaya-companion]')?.dataset.state === 'paused');
     await page.waitForFunction(() => window.__pendingFrames() === 0);
-    await page.evaluate(() => scrollTo(0, 0)); await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { document.body.style.paddingBottom = ''; scrollTo(0, 0); }); await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => document.querySelector('[data-kaya-companion]')?.dataset.state !== 'paused');
     // Exercise the visibility handler without claiming a physical background-app test.
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });

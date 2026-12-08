@@ -10,7 +10,7 @@
    ============================================================ */
 
 import { h, append } from '../ui/dom.js';
-import { display, toPoints, titleFor } from '../core/elo.js';
+import { display } from '../core/elo.js';
 import { localDay } from '../core/time.js';
 import { openLevels, moduleRecord, controlePassed } from '../core/levels.js';
 import { classRows, toCSV, CLASS_COLUMNS, supportReport, soundGrid, SOUND_STATES } from '../core/report.js';
@@ -168,24 +168,6 @@ function gate(view, ctx) {
   voice.say('Cet espace est pour les grands ! Demande à un adulte.');
 }
 
-/* Petite courbe (record affiché et estimation honnête) en SVG. */
-function curve(history) {
-  const pts = history.slice(-30);
-  if (pts.length < 2) return h('p', { class: 'note' }, 'La courbe apparaîtra après quelques séances.');
-  const W = 320; const H = 150; const pad = 10;
-  const vals = pts.flatMap(([, peak, theta]) => [peak, toPoints(theta)]);
-  const min = Math.min(...vals) - 20; const max = Math.max(...vals) + 20;
-  const x = i => pad + (i * (W - 2 * pad)) / (pts.length - 1);
-  const y = v => H - pad - ((v - min) * (H - 2 * pad)) / (max - min || 1);
-  const line = (sel, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ''} points="${pts.map((e, i) => `${x(i).toFixed(1)},${y(sel(e)).toFixed(1)}`).join(' ')}"/>`;
-  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la force de lecture">
-    ${line(e => e[1], '#d97706', false)}${line(e => toPoints(e[2]), '#6366f1', true)}</svg>`;
-  const first = pts[0]; const last = pts[pts.length - 1];
-  const summary = `Sur les ${pts.length} dernières séances, Élo affiché : de ${first[1]} à ${last[1]} ; estimation du moment : de ${toPoints(first[2])} à ${toPoints(last[2])}.`;
-  return h('div', null, h('div', { html: svg }), h('p', null, summary),
-    h('p', { class: 'note' }, 'Trait plein : Élo affiché à l\'enfant (record, ne baisse jamais). Pointillés : estimation du moment, qui sert à choisir les exercices.'));
-}
-
 function daysBars(days) {
   const out = [];
   for (let i = 13; i >= 0; i--) {
@@ -210,7 +192,7 @@ function levelsSection(p, ctx, points) {
   const open = openLevels(L, p, ctx.cur, points);
   if (!open.length) {
     return section('Niveaux des grands (CE1 → 3e)',
-      h('p', null, `Pas encore ouverts : ils s'ouvrent à la fin du chemin des sons, ou à ${L.levels[0].unlockElo} points d'Élo.`));
+      h('p', null, `Pas encore ouverts : ils s'ouvrent à la fin du chemin des sons, ou plus tôt si l\'enfant réussit déjà des exercices de ce niveau.`));
   }
   return section('Niveaux des grands (CE1 → 3e)', open.map(lv => h('div', { class: 'stack' },
     h('h3', null, `${lv.grade} — ${lv.name}${controlePassed(p, lv.id) ? ' · contrôle réussi 🎓' : ''}`),
@@ -223,9 +205,6 @@ function levelsSection(p, ctx, points) {
 
 function progressTab(p, ctx) {
   const { cur } = ctx;
-  const shown = display(p.elo);
-  const { title } = titleFor(shown);
-  const sigma = Math.sqrt(p.elo.v);
   const step = cur.step(p.path.open);
   const cells = soundGrid(cur, p.mem);
   const grid = h('ul', { class: 'mastery', 'aria-label': 'État de chaque son du chemin' }, cells.map(c => h('li', { class: c.state, title: c.label },
@@ -237,9 +216,6 @@ function progressTab(p, ctx) {
   const minutes = Math.round((p.stats.seconds || 0) / 60);
   const supports = supportReport(p);
   return [
-    section('Force de lecture (Élo)',
-      h('p', null, `Affiché à l'enfant : ${shown} — ${title.name}. Estimation actuelle : ${toPoints(p.elo.theta)} (± ${Math.round(sigma * 174)}).`),
-      curve(p.elo.history || [])),
     section('Aides et aménagements observés',
       h('p', null, supports.scope),
       h('p', null, supports.documented ? supports.successLabel : 'Les anciens résultats ne permettent pas de déduire une lecture autonome.'),
@@ -252,7 +228,7 @@ function progressTab(p, ctx) {
       h('p', null, counts.map(([k, n]) => `${SOUND_STATES[k].label} : ${n}`).join(' · ') + '.'),
       h('p', { class: 'note' }, '✓ maîtrisé (réussi plusieurs jours de suite) · ◐ en cours · ↺ à revoir · … données insuffisantes · case vide : pas encore vu. '
         + 'Une règle (« ge gi », « s = z »…) se juge sur au moins deux mots de l\'étape, lus ou écrits. Un son reconnu à l\'oral ne prouve pas la lecture de ses différentes écritures (o, au, eau).')),
-    levelsSection(p, ctx, shown),
+    levelsSection(p, ctx, display(p.elo)),
     section('Points de vigilance',
       conf.length
         ? h('ul', null, conf.map(([k, n]) => h('li', null, `${k.replace('/', ' ↔ ')} : ${n} fois`)))
@@ -423,7 +399,7 @@ function dataTab(ctx) {
           if (del.dataset.armed) { store.removeProfile(p.id); ctx.applyTheme(); router.refresh(); return; }
           del.dataset.armed = '1'; del.textContent = 'Confirmer ?'; del.className = 'btn btn-danger btn-sm';
         });
-        return h('tr', null, h('td', null, `${p.avatar} ${p.name || '(sans prénom)'}`), h('td', null, `étape ${p.path.open + 1}, Élo ${display(p.elo)}`), h('td', null, del));
+        return h('tr', null, h('td', null, `${p.avatar} ${p.name || '(sans prénom)'}`), h('td', null, `étape ${p.path.open + 1}`), h('td', null, del));
       }))),
       btn('➕ Ajouter un enfant', () => router.go('welcome', { adding: true }), 'btn btn-primary btn-sm')),
     section('Sauvegarde',

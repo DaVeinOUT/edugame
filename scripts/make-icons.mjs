@@ -26,7 +26,7 @@ async function render(browser, markup, size, file) {
 }
 
 await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox', '--mute-audio'] });
 await render(browser, fullBleed(SAFE_SCALE), 512, path.join(OUT, 'icon-maskable-512.png'));
 await render(browser, fullBleed(0.9), 180, path.join(OUT, 'apple-touch-icon.png'));
 await browser.close();

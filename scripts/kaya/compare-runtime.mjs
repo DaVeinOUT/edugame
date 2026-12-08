@@ -14,7 +14,7 @@ const assets = await Promise.all(['v1', 'v2'].map(async version => ({ version,
     : '../../assets/kaya/kaya-production-v2.glb', import.meta.url)) })));
 const { server, url } = await startServer();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
-  args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+  args: ['--no-sandbox', '--mute-audio', '--enable-unsafe-swiftshader'] });
 const proofs = [], errors = [];
 try {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1100, height: 900 }]) {

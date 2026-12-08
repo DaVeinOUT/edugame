@@ -1,7 +1,7 @@
 /* ============================================================
    SMOKE.TEST.MJS — Le jeu de bout en bout, dans un vrai navigateur
    1. Un enfant se crée un profil sans savoir lire, et arrive à l'accueil.
-   2. Il fait une leçon complète : bilan, Élo, progression enregistrée.
+   2. Il fait une leçon complète : bilan, progression enregistrée.
    3. L'espace des grands est protégé par un défi de lecture.
    4. Après une première visite, le jeu fonctionne SANS internet.
    Navigateur : CHROMIUM_PATH (ex. /usr/bin/chromium) ou celui de Playwright.
@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './server.mjs';
+import { quiet } from './quiet.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const WORDS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
@@ -21,7 +22,7 @@ let browser;
 
 before(async () => {
   ({ server, url } = await startServer(ROOT));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  browser = quiet(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--mute-audio'] }));
 });
 after(async () => {
   await browser?.close();
@@ -54,7 +55,7 @@ test('un enfant crée son profil sans lire et arrive à l\'accueil', async () =>
   const { context, page, errors } = await open();
   await createChild(page);
   assert.equal(await page.textContent('.hub-name'), 'Léa');
-  assert.ok(await page.isVisible('.elo-badge'));
+  assert.equal(await page.$('.elo-badge'), null, 'plus de classement Élo affiché à l\'enfant');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -65,7 +66,7 @@ test('une leçon complète mène au bilan et enregistre la progression', async (
   await page.click('.btn-play');
   await page.click('text=C\'est parti');
   const deadline = Date.now() + 120000;
-  while (Date.now() < deadline && !(await page.$('.elo-panel'))) {
+  while (Date.now() < deadline && !(await page.$('.results-title'))) {
     const hint = await page.$('.gtile.hint');
     const tile = hint || await page.$('.gtile:not(.used)');
     if (tile) { await tile.evaluate(el => el.scrollIntoView({ block: 'center' })); await tile.click({ force: true }); }
@@ -77,7 +78,7 @@ test('une leçon complète mène au bilan et enregistre la progression', async (
     if (cont) { await cont.evaluate(el => el.scrollIntoView({ block: 'center' })); await cont.click({ force: true }); }
     await page.waitForTimeout(250);
   }
-  assert.ok(await page.$('.elo-panel'), 'le bilan doit s\'afficher');
+  assert.ok(await page.$('.results-title'), 'le bilan doit s\'afficher');
   const stats = await page.evaluate(() => {
     const key = Object.keys(localStorage).find(k => k.startsWith('educa2:p:'));
     return JSON.parse(localStorage.getItem(key)).stats;
@@ -95,7 +96,7 @@ test('l\'espace des grands demande de lire des chiffres écrits en lettres', asy
   const words = (await page.textContent('.panel .h1')).split(',').map(w => w.trim());
   for (const w of words) await page.click(`.gate-pad button:text-is("${WORDS.indexOf(w)}")`);
   await page.waitForSelector('[role="tablist"]');
-  assert.ok(await page.isVisible('text=Force de lecture (Élo)'));
+  assert.ok(await page.isVisible('text=Aides et aménagements observés'));
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -255,12 +256,12 @@ test('un grand déjà lecteur joue un module des niveaux CE1 → 3e', async () =
   });
   await page.reload();
   await page.waitForSelector('.btn-play');
-  assert.match(await page.textContent('.btn-play'), /^▶\s*Jouer/);
+  assert.match(await page.textContent('.btn-play'), /^\s*Jouer/);
   await page.click('.tile:has-text("Niveaux")');
   await page.click('.module-btn.next');
   await page.click('text=C\'est parti');
   const deadline = Date.now() + 150000;
-  while (Date.now() < deadline && !(await page.$('.elo-panel'))) {
+  while (Date.now() < deadline && !(await page.$('.results-title'))) {
     const target = await page.$('.gtile.hint') || await page.$('.gtile:not(.used)')
       || await page.$('.wpick:not([disabled])') || await page.$('.choice:not([disabled])');
     if (target) { await target.evaluate(el => el.scrollIntoView({ block: 'center' })); await target.click({ force: true }); }
@@ -268,7 +269,7 @@ test('un grand déjà lecteur joue un module des niveaux CE1 → 3e', async () =
     if (cont) { await cont.evaluate(el => el.scrollIntoView({ block: 'center' })); await cont.click({ force: true }); }
     await page.waitForTimeout(200);
   }
-  assert.ok(await page.$('.elo-panel'), 'le bilan du module doit s\'afficher');
+  assert.ok(await page.$('.results-title'), 'le bilan du module doit s\'afficher');
   const adv = await page.evaluate(() => JSON.parse(localStorage.getItem('educa2:p:pgrand001')).path.adv);
   const done = Object.values(adv.modules);
   assert.equal(done.length, 1, 'le module est enregistré');
@@ -300,7 +301,7 @@ test('les mots du jeu sont dits par une vraie voix humaine (fichier enregistré)
 /* Répond à tout (tuiles, mots, choix ; « Continuer » après une correction) jusqu'au bilan. */
 async function playUntilResults(page, ms = 150000) {
   const deadline = Date.now() + ms;
-  while (Date.now() < deadline && !(await page.$('.elo-panel'))) {
+  while (Date.now() < deadline && !(await page.$('.results-title'))) {
     const target = await page.$('.gtile.hint') || await page.$('.gtile:not(.used)')
       || await page.$('.wpick:not([disabled])') || await page.$('.choice:not([disabled])');
     if (target) { await target.evaluate(el => el.scrollIntoView({ block: 'center' })); await target.click({ force: true }); }
@@ -308,7 +309,7 @@ async function playUntilResults(page, ms = 150000) {
     if (cont) { await cont.evaluate(el => el.scrollIntoView({ block: 'center' })); await cont.click({ force: true }); }
     await page.waitForTimeout(200);
   }
-  return !!(await page.$('.elo-panel'));
+  return !!(await page.$('.results-title'));
 }
 
 test('les révisions des niveaux reprennent un module déjà travaillé', async () => {

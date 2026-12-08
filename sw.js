@@ -10,7 +10,7 @@
    ============================================================ */
 
 /* <release> — généré par scripts/release.mjs, ne pas éditer à la main */
-const CACHE_NAME = 'educa-d2e0674bec';
+const CACHE_NAME = 'educa-bd3867f861';
 const ASSETS = [
   './',
   './assets/cards/r_first-160.webp',
@@ -382,7 +382,6 @@ const ASSETS = [
   './js/screens/games.js',
   './js/screens/hub.js',
   './js/screens/index.js',
-  './js/screens/ladder.js',
   './js/screens/lesson.js',
   './js/screens/levels.js',
   './js/screens/path.js',
@@ -401,8 +400,8 @@ const ASSETS = [
   './js/ui/caption.js',
   './js/ui/cards.js',
   './js/ui/dom.js',
-  './js/ui/elo.js',
   './js/ui/fx.js',
+  './js/ui/icons.js',
   './js/ui/kaya-3d.js',
   './js/ui/kaya-animation.js',
   './js/ui/kaya-fallback.js',

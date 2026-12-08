@@ -34,13 +34,13 @@ test('le tableau de la classe résume chaque enfant', () => {
 
 test('export tableur : séparateur ;, accents, guillemets, et jamais de formule', () => {
   const csv = toCSV([
-    { name: 'Zoé; la "grande"', points: 812, title: 'Fou', step: '12 / 66', level: '—', controles: 0, weekMinutes: 20, lastDay: '13/10', watch: '—' },
-    { name: '=HYPERLINK("x")', points: 600, title: 'Cavalier', step: '3 / 66', level: '—', controles: 0, weekMinutes: 0, lastDay: '—', watch: '—' },
+    { name: 'Zoé; la "grande"', step: '12 / 66', level: '—', controles: 0, weekMinutes: 20, lastDay: '13/10', watch: '—' },
+    { name: '=HYPERLINK("x")', step: '3 / 66', level: '—', controles: 0, weekMinutes: 0, lastDay: '—', watch: '—' },
   ]);
-  assert.ok(csv.startsWith('﻿Enfant;Force de lecture;'));
+  assert.ok(csv.startsWith('﻿Enfant;Chemin des sons;'));
   const lines = csv.trim().split('\r\n');
   assert.equal(lines.length, 3);
-  assert.ok(lines[1].startsWith('"Zoé; la ""grande""";812;Fou;'));
+  assert.ok(lines[1].startsWith('"Zoé; la ""grande""";12 / 66;'));
   assert.ok(lines[2].startsWith('"\'=HYPERLINK(""x"")";'), lines[2]);
 });
 

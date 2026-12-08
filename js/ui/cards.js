@@ -4,7 +4,6 @@
    • une carte « son » par étape réussie du chemin (40) ;
    • des cartes d'exploit (première leçon, série, régularité,
      sans faute, persévérance, chemin complet) ;
-   • une carte de titre à chaque promotion d'échecs ;
    • un diplôme par contrôle de niveau réussi (CE1 → 3e).
    La révélation est en 3D : la carte suit le doigt ou l'inclinaison
    du téléphone, et son reflet holographique glisse dessus.
@@ -12,7 +11,6 @@
 
 import { h, reducedMotion } from './dom.js';
 import { openOverlay } from './overlay.js';
-import { TITLES } from '../core/elo.js';
 import { CARD_ART } from '../data/card-art.js';
 
 const THEME_BY_KIND = { voyelle: 'theme-blue', longue: 'theme-teal', courte: 'theme-red', complexe: 'theme-purple', regle: 'theme-amber' };
@@ -50,20 +48,16 @@ export function catalogue(cur, levels = []) {
     name: `Le son ${s.show}`, desc: `comme dans « ${s.anchor} »`, theme: THEME_BY_KIND[s.kind] || 'theme-blue',
   }));
   const exploits = EXPLOITS.map((e, i) => ({ ...e, kind: 'exploit', n: sounds.length + i + 1 }));
-  const titles = TITLES.slice(1).map((t, i) => ({
-    id: `titre-${t.id}`, kind: 'titre', n: sounds.length + exploits.length + i + 1, piece: t.icon,
-    name: t.name, desc: `Élo ${t.min} atteint`, theme: 'theme-gold',
-  }));
   const diplomas = levels.map((l, i) => ({
-    id: `diplome-${l.id}`, kind: 'diplome', art: 'diploma', n: sounds.length + exploits.length + titles.length + i + 1,
+    id: `diplome-${l.id}`, kind: 'diplome', art: 'diploma', n: sounds.length + exploits.length + i + 1,
     name: `Diplôme ${l.grade}`, desc: `Contrôle « ${l.name} » réussi`, theme: 'theme-gold',
   }));
-  return [...sounds, ...exploits, ...titles, ...diplomas];
+  return [...sounds, ...exploits, ...diplomas];
 }
 
 function frame(card, total, art) {
-  const tag = { son: 'Son', exploit: 'Exploit', titre: 'Titre', diplome: 'Diplôme' }[card.kind];
-  const dots = card.kind === 'titre' || card.kind === 'diplome' ? 3 : card.kind === 'exploit' ? 2 : 1;
+  const tag = { son: 'Son', exploit: 'Exploit', diplome: 'Diplôme' }[card.kind];
+  const dots = card.kind === 'diplome' ? 3 : card.kind === 'exploit' ? 2 : 1;
   return `<div class="card ${card.theme}${CARD_ART[card.id] ? ' illustrated-card' : ''}">
   <div class="card-glow"></div><div class="holo"></div><div class="glare-fx"></div>
   <div class="corner-tl"></div><div class="corner-br"></div>
@@ -90,14 +84,13 @@ export function cardHtml(card, total) {
     const long = card.show.length > 2 ? ' long' : '';
     return frame(card, total, `<div class="sound-art"><span class="g${long}">${card.show}</span><span class="e">${card.emoji}</span></div>`);
   }
-  if (card.kind === 'titre') return frame(card, total, `<div class="title-art"><span class="piece">${card.piece}︎</span></div>`);
   const color = AURA[card.theme] || '#a060ff';
   return frame(card, total, (ART[card.art] || ART.check)(color));
 }
 
 /** Petite vignette pour la grille de collection. */
 export function cardThumb(card, owned, onOpen) {
-  const label = card.kind === 'son' ? card.show : card.kind === 'titre' ? `${card.piece}︎` : card.kind === 'diplome' ? '🎓' : '★';
+  const label = card.kind === 'son' ? card.show : card.kind === 'diplome' ? '🎓' : '★';
   const art = owned && CARD_ART[card.id];
   const media = art ? h('span', { class: 'thumb-media' },
     h('span', { class: 'image-fallback', 'aria-hidden': 'true' }, card.kind === 'son' ? card.emoji : '★'),
@@ -105,9 +98,9 @@ export function cardThumb(card, owned, onOpen) {
   const button = h('button', {
     type: 'button',
     class: `coll-item ${owned ? card.theme : 'locked'}${art ? ' illustrated-thumb' : ''}`,
-    'aria-label': owned ? card.name : 'Carte mystère',
+    'aria-label': owned ? card.name : card.kind === 'son' ? `Carte mystère, son ${card.show}` : 'Carte mystère',
     onclick: () => onOpen(card, owned),
-  }, media, (!art || card.kind === 'son') && h('span', { class: 'g' }, owned ? label : '?'), h('span', { class: 'n' }, owned ? card.name : '…'));
+  }, media, (!art || card.kind === 'son') && h('span', { class: `g${owned || card.kind !== 'son' ? '' : ' read'}` }, owned ? label : card.kind === 'son' ? card.show : '?'), h('span', { class: 'n' }, owned ? card.name : '…'));
   bindCardImages(button);
   return button;
 }

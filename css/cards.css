@@ -88,7 +88,6 @@
 .sound-art .g { font-family: var(--read-font); font-size: 74px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 0 18px var(--edge-bright, #a060ff); }
 .sound-art .g.long { font-size: 40px; }
 .sound-art .e { font-size: 42px; line-height: 1; }
-.title-art .piece { width: 120px; height: 120px; font-size: 5rem; }
 
 /* Collection */
 .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px; }
@@ -98,8 +97,8 @@
 }
 .coll-item .g { font-family: var(--read-font); font-size: 1.9rem; line-height: 1; }
 .coll-item .n { font-size: .68rem; opacity: .85; line-height: 1.1; }
-.coll-item.locked { background: rgba(0, 0, 0, .08); border: 2px dashed var(--card-edge); color: var(--muted); filter: grayscale(1); }
-.coll-item.locked .g { opacity: .35; }
+.coll-item.locked { background: #eadbd0; border: 0; box-shadow: inset 0 3px 0 #d3c0b1; color: #7a5a4a; }   /* pochette vide : le son qui la remplira, lisible (4,6:1) */
+.coll-item.locked .n { visibility: hidden; }
 
 /* Deux prototypes illustrés. Le texte d'apprentissage reste dans le DOM. */
 .card-wrap:has(.illustrated-card) { width: min(76vw, 270px); height: min(114vw, 405px); }
@@ -150,3 +149,27 @@ dialog.overlay::backdrop { background: transparent; }
 }
 body.reduced-motion .card-wrap, body.reduced-motion .card-inner, body.reduced-motion .theme-gold { animation: none !important; transition: none !important; }
 body.reduced-motion .card-wrap { transform: none !important; }
+
+/* === L'ALBUM DANS LA TANIÈRE (DESIGN.md) === */
+/* --bg1/--bg2 suivent le mur : le fond réel est uni, sans dégradé. */
+body:has(.screen-collection):not(.soft-bg) { background: var(--wall); --bg1: var(--wall); --bg2: var(--wall); --chrome-ink: #fff; --muted: var(--wall-muted, #ffeede); --card-edge: rgba(0, 0, 0, .3); }
+.screen-collection .icon-btn { background: var(--cube); color: var(--cube-ink); border-color: var(--cube-edge); box-shadow: 0 4px 0 var(--plinth); }
+.screen-collection section.stack { background: #fcf5f2; color: var(--ink); border-radius: 16px; padding: 14px; box-shadow: 0 6px 0 var(--plinth); --muted: #6b4a3a; --card-edge: #d3c0b1; }
+.screen-collection section.stack h2 { font-size: 1.15rem; }
+.screen-collection .coll-item:focus-visible { outline-color: var(--ink); }
+.album-today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 16px; }
+.today-slot { position: relative; aspect-ratio: 5 / 7; border-radius: 12px; overflow: hidden; rotate: -3deg; background: var(--night);
+  box-shadow: 0 6px 0 var(--plinth); }
+.today-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px) brightness(.5) saturate(.6); transform: scale(1.15); }
+.today-slot::after { content: ''; position: absolute; inset: 6px; border-radius: 8px; border: 2px dashed rgba(255, 238, 222, .55); }
+.today-g { position: absolute; inset: 0 0 18% 0; display: grid; place-items: center; font-size: 5.5rem; color: #fff; line-height: 1; }
+.today-g.long { font-size: 2.8rem; }
+.today-tag { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 7px 8px; border-radius: 8px; background: rgba(252, 245, 242, .94);
+  color: var(--ink); font-weight: 900; font-size: .9rem; text-align: center; }
+.today-side { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.today-say { font-weight: 800; font-size: 1.08rem; line-height: 1.35; }
+.album-play { background: var(--ember); color: var(--cube-ink); box-shadow: 0 6px 0 var(--ember-deep); padding: 0 20px 0 8px; min-height: 64px; font-size: 1.2rem; }
+.album-play:active { box-shadow: 0 2px 0 var(--ember-deep); }
+.album-play-text { white-space: nowrap; }
+.album-play-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fcf5f2; color: var(--ember-deep); font-size: 1.4rem; }
+@media (min-width: 640px) { .album-today { grid-template-columns: 240px minmax(0, 1fr); } }

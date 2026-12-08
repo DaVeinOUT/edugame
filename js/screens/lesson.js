@@ -27,7 +27,6 @@ import { runChoice } from '../activities/choice.js';
 import { runBuild } from '../activities/build.js';
 import { runIntro } from '../activities/intro.js';
 import { runText, runModuleIntro, needed } from '../activities/text.js';
-import { eloPanel, eloSentence, promotion } from '../ui/elo.js';
 import { catalogue, revealCard } from '../ui/cards.js';
 import { burst } from '../ui/fx.js';
 
@@ -255,7 +254,6 @@ export const lesson = {
       const starRow = graded
         ? h('div', { class: 'result-stars', 'aria-label': `${report.stars} étoiles sur 3` }, [0, 1, 2].map(() => h('span', null, '⭐')))
         : null;
-      const elo = eloPanel(report.elo);
       const next = nextButton(report);
       const levelsBtn = (mode === 'module' || mode === 'review') && !next.levels
         ? h('button', { class: 'btn btn-soft btn-block', type: 'button', onclick: () => router.go('levels', {}, { replace: true }) }, '📚 Les niveaux')
@@ -265,10 +263,9 @@ export const lesson = {
       const title = mode === 'practice' || mode === 'review' ? `Belle séance${name} !`
         : report.isControle && report.passed ? `Contrôle réussi${name} !` : good ? `Bravo${name} !` : `Bien essayé${name} !`;
       stage.replaceChildren(...[   // sans étoiles (révisions, contrôle) : rien, pas « null »
-        h('h1', { class: 'center' }, title),
+        h('h1', { class: 'center results-title' }, title),
         starRow,
         h('p', { class: 'center h2' }, `${report.ok} bonnes réponses sur ${report.total}`),
-        elo.el,
         h('div', { class: 'stack' }, next.el, levelsBtn, homeBtn)].filter(Boolean));
       // L'enfant peut quitter à tout moment : après chaque attente, plus rien
       // (son, voix, fenêtre de carte) ne se déclenche s'il est parti.
@@ -281,11 +278,8 @@ export const lesson = {
         }
         if (report.stars === 3) burst(starRow, { count: 14 });
       }
-      setTimeout(() => { if (alive) elo.play(); }, 300);
       await voice.say(resultSay(mode, report));
       if (!alive) return;
-      if (report.elo.promoted) await promotion(ctx, report.elo.promoted);
-      else await voice.say(eloSentence(report.elo.after), { interrupt: false });
       const all = catalogue(cur, L.levels);
       for (const id of report.cards) {
         if (!alive) return;
@@ -301,7 +295,7 @@ export const lesson = {
       finished = true;
       if (results.length < 3) return; // le temps est déjà compté, même sans réponse
       // Séance interrompue : réponses et temps comptés, mais ni record, ni cartes, ni séance :
-      // ils attendent un bilan où l'enfant verra sa promotion (sinon la cérémonie serait perdue).
+      // ils attendent un vrai bilan.
       ctx.update(p => {
         const out = finishSession(p, { kind: 'practice', results, seconds: 0 }, cur, Date.now()).profile;
         return { ...out, elo: { ...out.elo, peak: p.elo.peak }, cards: p.cards, stats: { ...out.stats, sessions: p.stats.sessions } };

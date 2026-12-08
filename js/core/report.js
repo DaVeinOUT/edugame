@@ -6,7 +6,7 @@
    sur l'appareil et donné à l'adulte — rien n'est envoyé.
    ============================================================ */
 
-import { display, titleFor } from './elo.js';
+import { display } from './elo.js';
 import { localDay } from './time.js';
 import { openLevels, phonicsDone } from './levels.js';
 import { supportSummary } from './support.js';
@@ -15,7 +15,7 @@ import { isMastered } from './srs.js';
 const WEEK_DAYS = 7;
 
 export const CLASS_COLUMNS = Object.freeze([
-  ['name', 'Enfant'], ['points', 'Force de lecture'], ['title', 'Titre'], ['step', 'Chemin des sons'],
+  ['name', 'Enfant'], ['step', 'Chemin des sons'],
   ['level', 'Niveau'], ['controles', 'Contrôles réussis'], ['weekMinutes', 'Minutes (7 jours)'],
   ['lastDay', 'Dernière séance'], ['watch', 'À surveiller'],
   ['supportCoverage', 'Réponses détaillées'], ['supportSuccess', 'Réussites détaillées'],
@@ -113,8 +113,6 @@ export function classRows(profiles, cur, L, now = Date.now()) {
       id: p.id,
       avatar: p.avatar,
       name: p.name || 'Sans prénom',
-      points,
-      title: titleFor(points).title.name,
       step: phonicsDone(p, cur) ? 'acquis' : `${p.path.open + 1} / ${cur.steps.length}`,
       level: reached.at(-1)?.grade || '—',
       controles: Object.values(p.path.adv?.controles || {}).filter(Boolean).length,

@@ -1,5 +1,27 @@
 # État de reprise — EDUCA
 
+## 9 décembre 2026 — La tanière appliquée au jeu, album, Élo retiré, tests muets
+
+Choix du porteur : direction C (la tanière) avec l'album de B. Résultat concret :
+
+- **Accueil en tanière** (`js/screens/hub.js`, `css/app.css`, `js/ui/icons.js`) : porte « Jouer » avec le son du jour sur un cube, fenêtre-album (dernière carte illustrée), étagère des sons appris (on les touche pour les entendre), sol avec Kaya et la bulle, tuiles du chemin, jeux et niveaux. Teintes par univers : jungle terracotta, océan bleu-vert, espace bleu nuit. Tablette paysage : porte sur toute la hauteur.
+- **Album** (`js/screens/collection.js`, `js/ui/cards.js`, `css/cards.css`) : la carte à gagner en tête, cachée dans sa pochette, avec un bouton « Jouer » vers la leçon ; les pochettes vides montrent le son qui les remplira (nom accessible « Carte mystère, son u »).
+- **Leçon** : sur le sol de la tanière, feuilles claires ; violet retiré de l'interface. Le texte secondaire d'une feuille (`.paper`) garde un gris foncé dans tous les mondes.
+- **Élo retiré** à la demande du porteur : plus de badge « 305 Pion », d'échelle des pièces, de points ni de cérémonie en fin de séance, de cartes « titres d'échecs » (catalogue : 76 cartes au lieu de 83), ni de section Élo, de courbe ou de colonnes Force/Titre dans l'espace des grands. L'estimation interne (`js/core/elo.js`, `profile.elo`) est **conservée** : elle choisit les exercices et ouvre les niveaux des grands. Aucune donnée supprimée : d'anciennes cartes « titre » restent dans les profils mais ne s'affichent plus. Fichiers supprimés : `js/screens/ladder.js`, `js/ui/elo.js`.
+- **Tests navigateur muets** : `--mute-audio` partout et `tests/e2e/quiet.mjs` met chaque énoncé de synthèse vocale à volume nul (la voix macOS ne passe pas par l'audio du navigateur). Les appels et événements restent réels.
+- **Liste des images à générer** : `docs/design/images-a-generer.md` (356 images : 66 sons, 6 exploits, 4 diplômes, 16 avatars, 263 mots, une planche d'essai), avec le bloc de style à donner à ChatGPT. Aucune image générée dans ce lot.
+
+Tests adaptés (pas d'assertion assouplie) : sélecteur du bilan `.results-title` au lieu de `.elo-panel` ; l'absence d'Élo est désormais vérifiée ; compteur 76 ; en-tête CSV sans Élo ; test Kaya hors écran rendu indépendant de la mise en page (place temporaire sous le contenu) ; « ▶ Jouer » devient « Jouer ». Les fonds unis de la tanière posent aussi `--bg1/--bg2` : l'audit de contraste mesure ainsi le vrai fond.
+
+Commandes exécutées le 9 décembre 2026 :
+- `npm test` : 161/161.
+- `CHROMIUM_PATH=Brave npm run test:e2e` : 47/47 (une première passe a révélé une vraie panne de l'album après le retrait des titres, corrigée).
+- `npm run release` puis `node scripts/release.mjs --check` : `sw.js` à jour, 404 fichiers (dont `js/ui/icons.js`).
+
+Défauts restants : « Options de Kaya » reste visible par l'enfant sur l'accueil ; quelques violets hors interface (barres de `adult.js`, couleurs du traceur, thème de carte `theme-purple`) ; les illustrations actuelles (moto, livre) ne suivent pas encore la tanière ; mots et avatars restent des émojis tant que les images ne sont pas livrées et branchées. Validation par un enfant réel : non faite.
+
+Prochaine action exacte : recevoir les images de `docs/design/images-a-generer.md` (commencer par la planche d'essai puis les cartes des sons), les convertir en WebP 640/160, les déclarer dans `js/data/card-art.js`, puis brancher avatars et images de mots.
+
 ## 8 décembre 2026 — Trois directions de design pour l'accueil (maquettes)
 
 Demande du porteur : rien de générique ni « fait par IA », l'enfant doit avoir

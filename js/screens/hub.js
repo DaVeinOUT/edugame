@@ -1,20 +1,22 @@
 /* ============================================================
    SCREENS/HUB.JS — L'accueil
-   Un seul gros bouton « Jouer » : Kaya choisit la bonne séance
-   (le son du jour, ou des révisions quand beaucoup de choses sont
-   à revoir). Autour : le chemin, les cartes, les jeux libres,
-   la force de lecture (Élo) et les étoiles gagnées.
+   La tanière de Kaya (DESIGN.md). La porte est le seul gros bouton
+   « Jouer » : Kaya choisit la bonne séance (le son du jour, ou des
+   révisions quand beaucoup de choses sont à revoir). La fenêtre
+   montre l'album, l'étagère les sons déjà appris (on les touche
+   pour les entendre), le sol Kaya et les autres activités.
    ============================================================ */
 
 import { h } from '../ui/dom.js';
 import { kayaEl, companionEvent } from '../ui/kaya.js';
-import { eloBadge } from '../ui/elo.js';
 import { toast } from '../ui/fx.js';
 import { display } from '../core/elo.js';
 import { isDue } from '../core/srs.js';
 import { phonicsDone, nextModule, openLevels, moduleRecord, dueReviews, hasReviewable } from '../core/levels.js';
 import { captionOf } from '../services/voice.js';
 import { profileBadge } from '../ui/profile-badge.js';
+import { icon } from '../ui/icons.js';
+import { CARD_ART } from '../data/card-art.js';
 
 const greeted = new Set();   // une salutation par enfant et par ouverture de l'app
 let warnedStorage = false;
@@ -80,34 +82,58 @@ export const hub = {
     const caption = captionOf(parts);
 
     const kaya = kayaEl();
-    const bubble = h('button', { class: 'bubble', type: 'button', onclick: () => voice.seq(parts) }, caption);
+    const bubble = h('button', { class: 'bubble', type: 'button', 'aria-label': `Réécouter Kaya : ${caption}`, onclick: () => voice.seq(parts) },
+      h('span', { class: 'bubble-say' }, icon('sound')), h('span', null, caption));
+
+    // La porte : le son du jour sur un cube (affiché par CSS pour que le nom du bouton reste « Jouer… »).
+    const today = next.mode === 'lesson' ? cur.step(next.step)?.show : null;
     const play = h('button', {
-      class: 'btn btn-gold btn-play', type: 'button', 'data-autofocus': true, disabled: rested || null,
+      class: `btn-play door${rested ? ' closed' : ''}`, type: 'button', 'data-autofocus': true, disabled: rested || null,
       onclick: () => router.go('lesson', { mode: next.mode, step: next.step, module: next.module }),
-    }, h('span', { class: 'play-icon', 'aria-hidden': 'true' }, rested ? '😴' : '▶'),
-      h('span', { class: 'stack', style: { gap: '0', alignItems: 'flex-start' } },
-        h('span', null, rested ? 'À demain !' : 'Jouer'),
-        rested ? null : h('span', { style: { fontSize: '1rem', opacity: '.8' } }, next.label)));
+    }, h('span', { class: `door-cube${today ? ' read' : ''}${today && today.length > 2 ? ' long' : ''}`, 'data-g': today || '', 'aria-hidden': 'true' },
+      today ? null : icon(rested ? 'moon' : 'book')),
+    h('span', { class: 'door-text' },
+      h('strong', null, rested ? 'À demain !' : 'Jouer'),
+      rested ? null : h('small', null, next.label)));
+
+    // La fenêtre-album : la dernière carte illustrée gagnée.
+    const lastArt = [...p.cards].reverse().map(id => CARD_ART[id]).find(Boolean);
+    const album = h('button', { type: 'button', class: 'tile album-window', onclick: () => router.go('collection') },
+      h('span', { class: 'window-pane', 'aria-hidden': 'true' },
+        lastArt ? h('img', { src: lastArt.thumbnail, width: lastArt.thumbWidth, height: lastArt.thumbHeight, alt: '', decoding: 'async' })
+          : h('span', { class: 'window-empty' }, '?')),
+      h('span', { class: 'window-label' }, 'Mes cartes', h('span', { class: 'sub' }, String(p.cards.length))));
+
+    // L'étagère : un cube par son déjà appris, à toucher pour l'entendre ; une place attend le son du jour.
+    const learned = cur.steps.slice(0, Math.min(p.path.open, cur.steps.length));
+    const plank = h('div', { class: 'plank' },
+      learned.map(s => h('button', {
+        type: 'button', class: `shelf-cube read${s.show.length > 2 ? ' long' : ''}`, 'aria-label': `Écouter : ${s.show}`,
+        onclick: () => (s.ph ? voice.seq([{ sound: s.ph }]) : voice.say(s.show)),
+      }, s.show)),
+      today ? h('span', { class: 'shelf-gap', 'aria-hidden': 'true' }) : null);
+    const shelf = learned.length ? h('section', { class: 'shelf', 'aria-label': 'Mes sons' },
+      h('p', { class: 'shelf-title' }, icon('sound'), 'Touche un cube pour l\'entendre'), plank) : null;
 
     const tile = (ico, label, sub, go) => h('button', { type: 'button', class: 'tile', onclick: go },
-      h('span', { class: 'ico', 'aria-hidden': 'true' }, ico), label, sub ? h('span', { class: 'sub' }, sub) : null);
+      icon(ico, 'ico'), h('span', { class: 'tile-text' }, label, sub ? h('span', { class: 'sub' }, sub) : null));
     const several = store.profiles().length > 1;
 
     view.append(
       h('div', { class: 'hub-head' },
         h('button', { class: 'avatar', type: 'button', 'aria-label': several ? 'Changer d\'enfant' : 'Mon profil',
-          onclick: () => router.go(several ? 'profiles' : 'ladder') }, p.avatar),
+          onclick: () => router.go('profiles') }, p.avatar),
         h('div', { class: 'grow' }, h('div', { class: 'row wrap' }, h('div', { class: 'hub-name' }, p.name || 'Bonjour !'), profileBadge(p)),
-          h('span', { class: 'wallet', 'aria-label': `${p.wallet} étoiles` }, '⭐ ', String(p.wallet))),
-        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, '⚙️')),
-      h('div', { class: 'row centered' }, eloBadge(points, () => router.go('ladder'))),
-      h('div', { class: 'kaya-row' }, kaya, bubble),
-      play,
-      h('div', { class: 'tiles' },
-        tile('🗺️', 'Le chemin', `${p.path.open + 1} / ${cur.steps.length}`, () => router.go('path')),
-        tile('🃏', 'Mes cartes', `${p.cards.length}`, () => router.go('collection')),
-        tile('🎮', 'Jeux', 'libres', () => router.go('games')),
-        L.levels.length ? tile('📚', 'Niveaux', reached.length ? reached[reached.length - 1].grade : 'CE1 → 3e', () => router.go('levels')) : null));
+          h('span', { class: 'wallet', 'aria-label': `${p.wallet} étoiles` }, icon('star'), String(p.wallet))),
+        h('button', { class: 'icon-btn adult-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, icon('gear'))),
+      h('div', { class: 'room-wall' }, album, play, shelf),
+      h('div', { class: 'room-floor' },
+        h('div', { class: 'kaya-row' }, h('div', { class: 'nest' }, kaya), bubble),
+        h('div', { class: 'tiles' },
+          tile('path', 'Le chemin', `${p.path.open + 1} / ${cur.steps.length}`, () => router.go('path')),
+          tile('dice', 'Jeux', 'libres', () => router.go('games')),
+          L.levels.length ? tile('book', 'Niveaux', reached.length ? reached[reached.length - 1].grade : 'CE1 → 3e', () => router.go('levels')) : null)));
+    requestAnimationFrame(() => { plank.scrollLeft = plank.scrollWidth; });
 
     // params.rest : on arrive d'un jeu refusé par le plafond quotidien — Kaya l'explique.
     if (!greeted.has(p.id) || params.first || params.migrated || params.rest) {

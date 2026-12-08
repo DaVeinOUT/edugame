@@ -29,5 +29,5 @@ export function applyTheme(profile, device, voice) {
   const forced = device?.muted || voice.status === 'novoice' || voice.status === 'unsupported';
   if (!c.captions && !forced) body.classList.add('no-captions');
   voice.configure({ slow: c.slowVoice, screenReader: c.screenReader });
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[universe] || '#7c3aed');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[universe] || '#aa5734');
 }

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './server.mjs';
+import { quiet } from './quiet.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 let server; let url; let browser;
 before(async () => {
   ({ server, url } = await startServer(ROOT));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  browser = quiet(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--mute-audio'] }));
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -45,7 +46,7 @@ test('navigation pendant une carte : la fermeture ne coupe pas la nouvelle consi
       const router = createRouter({ root, ctx: {} });
       router.register('card', { mount() { revealCard({ router, voice, sfx: {} }, {
         id: 'son-m', kind: 'son', show: 'm', name: 'Le son m', desc: 'moto', theme: 'theme-teal', n: 7,
-      }, 83); } });
+      }, 76); } });
       router.register('next', { mount() { voice.say('Nouvelle consigne'); } });
       router.go('card'); router.go('next');
       await Promise.resolve();
@@ -60,7 +61,7 @@ test('navigation pendant une carte : la fermeture ne coupe pas la nouvelle consi
 test('cartes illustrées et diplômes : ancien profil, rechargement, textes et compteur préservés', async () => {
   const { context, page } = await collection();
   try {
-    assert.match(await page.textContent('h1'), /3\/83/);
+    assert.match(await page.textContent('h1'), /3\/76/);
     assert.equal(await page.locator('.illustrated-thumb img').count(), 2);
     assert.ok(await page.getByRole('button', { name: 'Diplôme CE1-CE2', exact: true }).isVisible());
     await page.getByRole('button', { name: 'Le son m', exact: true }).click();
@@ -76,7 +77,7 @@ test('cartes illustrées et diplômes : ancien profil, rechargement, textes et c
     await page.reload();
     await page.waitForSelector('.btn-play');
     await page.click('.tile:has-text("Mes cartes")');
-    assert.match(await page.textContent('h1'), /3\/83/);
+    assert.match(await page.textContent('h1'), /3\/76/);
     assert.deepEqual((await saved(page)).cards, ['son-m', 'r_first', 'diplome-n3']);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   } finally { await context.close(); }

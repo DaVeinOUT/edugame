@@ -216,7 +216,6 @@ function earnedCards(before, after, ctx) {
   if (ctx.bestStreak >= 5) ids.push('r_streak');
   if (Object.keys(after.stats.days).length >= 3) ids.push('e_regular');
   if (ctx.kind === 'lesson' && ctx.prevStars === 0 && ctx.prevTries >= 1 && ctx.stars >= 1) ids.push('e_persist');
-  if (ctx.promoted) ids.push(`titre-${ctx.promoted.id}`);
   if (ctx.kind === 'lesson' && ctx.step === ctx.lastStep && ctx.stars >= 1) ids.push('l_educa');
   return [...new Set(ids)].filter(id => !before.cards.includes(id));
 }

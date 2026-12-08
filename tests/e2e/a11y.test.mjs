@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './server.mjs';
+import { quiet } from './quiet.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const AXE = readFileSync(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -25,7 +26,7 @@ let browser;
 
 before(async () => {
   ({ server, url } = await startServer(ROOT));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  browser = quiet(await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--mute-audio'] }));
 });
 after(async () => {
   await browser?.close();
@@ -85,9 +86,6 @@ async function childScreens(page, problems, tag) {
     await page.goBack();
     await page.waitForSelector('.btn-play');
   }
-  await page.click('.elo-badge');
-  problems.push(...await audit(page, `${tag} échelle`));
-  await page.goBack();
   await page.click('.btn-play');
   await page.waitForSelector('text=C\'est parti');
   problems.push(...await audit(page, `${tag} leçon (présentation)`));
@@ -160,7 +158,7 @@ test('niveaux des grands : chaque type d\'exercice, la correction et le bilan', 
   // Un module tire 12 questions au hasard : on enchaîne les modules tant qu'un type manque.
   for (let round = 0; round < 4; round++) {
     const deadline = Date.now() + 150000;
-    while (Date.now() < deadline && !(await page.$('.elo-panel'))) {
+    while (Date.now() < deadline && !(await page.$('.results-title'))) {
       const type = await page.evaluate(() => (document.querySelector('.gap-hole') ? 'trou' : document.querySelector('.wpick') ? 'mot à toucher'
         : document.querySelector('.order-line') ? 'ordre' : document.querySelector('.adv-passage') ? 'texte' : 'question'));
       if (!seen.has(type) && await page.$('.choice:not([disabled]), .wpick:not([disabled]), .gtile:not(.used)')) {
@@ -185,7 +183,7 @@ test('niveaux des grands : chaque type d\'exercice, la correction et le bilan', 
       if (target) { await target.evaluate(el => el.scrollIntoView({ block: 'center' })); await target.click({ force: true }); }
       await page.waitForTimeout(150);
     }
-    assert.ok(await page.$('.elo-panel'), 'le bilan doit s\'afficher');
+    assert.ok(await page.$('.results-title'), 'le bilan doit s\'afficher');
     if (round === 0) problems.push(...await audit(page, 'bilan du module'));
     if (ALL.every(t => seen.has(t))) break;
     await page.click('.stack .btn-gold');           // « Module suivant ▶ » (ou « Rejouer »)
@@ -223,7 +221,7 @@ test('vue de la classe : accessible, et le tableur exporté est lisible', async 
   assert.equal(names.length, 2);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Exporter en tableur')]);
   const csv = readFileSync(await download.path(), 'utf8');
-  assert.ok(csv.startsWith('﻿Enfant;Force de lecture;'), csv.slice(0, 40));
+  assert.ok(csv.startsWith('﻿Enfant;Chemin des sons;'), csv.slice(0, 40));
   assert.ok(csv.includes('Léa;') && csv.includes('Malik;'));
   assert.deepEqual(problems, []);
   await context.close();
@@ -263,7 +261,7 @@ test('suivi d\'un enfant : grille des sons lisible sans les couleurs, courbes r�
   assert.equal(cells.m, '« m » : pas encore vu');
   const text = await page.evaluate(() => document.body.innerText);
   assert.match(text, /maîtrisé : 1 · en cours : 1 · à revoir : 1 · données insuffisantes : 3 · pas encore vu : \d+\./);
-  assert.match(text, /Sur les 3 dernières séances, Élo affiché : de 600 à 640/);
+  assert.doesNotMatch(text, /Élo/, 'le classement Élo n\'est plus affiché');
   assert.match(text, /Sur les 14 derniers jours : 2 jours de jeu, 25 minutes au total, 15 minutes au plus en un jour\. Aujourd'hui : 10 min\./);
   assert.deepEqual(problems, []);
   await context.close();

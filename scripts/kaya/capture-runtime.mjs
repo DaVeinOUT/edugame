@@ -8,7 +8,7 @@ const out = resolve(process.argv[2] || 'docs/verification/2026-12-08/kaya-v3/run
 await mkdir(out, { recursive: true });
 const { server, url } = await startServer();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
-  args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+  args: ['--no-sandbox', '--mute-audio', '--enable-unsafe-swiftshader'] });
 try {
   // KAYA_NO_VIDEO=1 : images seulement, quand le binaire vidéo de Playwright n'est pas installé.
   const withVideo = !process.env.KAYA_NO_VIDEO;
