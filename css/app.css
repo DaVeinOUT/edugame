@@ -305,7 +305,7 @@ body.soft-bg .screen-hub .tiles .tile .sub { color: var(--muted); }
 /* === FENÊTRES (cartes, confirmations) === */
 .overlay {
   position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 20px; padding: 24px; background: rgba(15, 12, 35, .9); color: #fff; animation: fadeIn .25s ease; overflow: hidden;
+  gap: 20px; padding: 24px; background: rgba(36, 19, 12, .92); color: #fff;   /* brun de la tanière, plus de violet nocturne */ animation: fadeIn .25s ease; overflow: hidden;
 }
 .overlay .bubble { color: var(--ink); }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

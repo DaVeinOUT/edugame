@@ -1,5 +1,15 @@
 # État de reprise — EDUCA
 
+## 9 décembre 2026 — Cadres de cartes aux couleurs de la tanière
+
+Résultat concret : les familles de cartes (voyelles, sons longs, sons courts, sons complexes, règles, or) passent du néon sur fond nuit à des couleurs de terre — ardoise, mousse, brique, prune, ocre, or (`css/cards.css`, variables `--fam`, `--fam-deep`, `--edge`, `--edge-bright`). Les vignettes de l'album ont le fond de leur famille, un liseré plus clair et l'image recadrée (`object-fit: cover`) ; la grande carte garde l'illustration entière (`contain`, assertion du test des cartes conservée). Dos de carte, halo, fond des fenêtres (`.overlay`) et anneau de focus passent du violet au brun de la tanière. Les étiquettes longues d'une carte verrouillée (« lettres muettes », « b d p q »…) ne débordent plus de leur case (`.g.long`).
+
+Commandes exécutées : `npm test` 161/161 ; `npm run test:e2e` 47/47 (un premier passage a échoué sur l'assertion `contain` de la grande carte : corrigé dans le CSS, pas dans le test) ; `npm run release` puis `node scripts/release.mjs --check` à jour. Captures téléphone et tablette de l'album et de deux cartes ouvertes vérifiées.
+
+Défauts restants : 86 mots et 4 diplômes sans image ; « Options de Kaya » visible par l'enfant ; validation par un enfant réel non faite.
+
+Prochaine action exacte : intégrer le reste du lot d'images dès réception (`node scripts/art/import-taniere.mjs <dossier>`).
+
 ## 9 décembre 2026 — Illustrations « Tanière » intégrées (265 sur 355)
 
 Le porteur a fourni 265 images générées avec ChatGPT d'après `docs/design/images-a-generer.md` (archive `educa-taniere-265-images.zip`). Contrôlées sur planches : style homogène (pâte à modeler, mur terracotta), sujets conformes aux mots-repères, aucune lettre visible.

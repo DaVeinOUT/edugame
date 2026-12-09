@@ -14,7 +14,7 @@ import { openOverlay } from './overlay.js';
 import { CARD_ART } from '../data/card-art.js';
 
 const THEME_BY_KIND = { voyelle: 'theme-blue', longue: 'theme-teal', courte: 'theme-red', complexe: 'theme-purple', regle: 'theme-amber' };
-const AURA = { 'theme-blue': '#4a90ff', 'theme-teal': '#1adfcc', 'theme-red': '#ff5060', 'theme-purple': '#a060ff', 'theme-amber': '#ffb830', 'theme-gold': '#ffb830' };
+const AURA = { 'theme-blue': '#8fb3cf', 'theme-teal': '#a6c98a', 'theme-red': '#eb9472', 'theme-purple': '#cf98b8', 'theme-amber': '#ebb25c', 'theme-gold': '#f2c14e' };
 
 /* Dessins des cartes d'exploit (repris de la v1). */
 const ART = {
@@ -84,7 +84,7 @@ export function cardHtml(card, total) {
     const long = card.show.length > 2 ? ' long' : '';
     return frame(card, total, `<div class="sound-art"><span class="g${long}">${card.show}</span><span class="e">${card.emoji}</span></div>`);
   }
-  const color = AURA[card.theme] || '#a060ff';
+  const color = AURA[card.theme] || '#ebb25c';
   return frame(card, total, (ART[card.art] || ART.check)(color));
 }
 
@@ -100,7 +100,7 @@ export function cardThumb(card, owned, onOpen) {
     class: `coll-item ${owned ? card.theme : 'locked'}${art ? ' illustrated-thumb' : ''}`,
     'aria-label': owned ? card.name : card.kind === 'son' ? `Carte mystère, son ${card.show}` : 'Carte mystère',
     onclick: () => onOpen(card, owned),
-  }, media, (!art || card.kind === 'son') && h('span', { class: `g${owned || card.kind !== 'son' ? '' : ' read'}` }, owned ? label : card.kind === 'son' ? card.show : '?'), h('span', { class: 'n' }, owned ? card.name : '…'));
+  }, media, (!art || card.kind === 'son') && h('span', { class: `g${owned || card.kind !== 'son' ? '' : ' read'}${card.kind === 'son' && card.show.length > 4 ? ' long' : ''}` }, owned ? label : card.kind === 'son' ? card.show : '?'), h('span', { class: 'n' }, owned ? card.name : '…'));
   bindCardImages(button);
   return button;
 }
@@ -161,7 +161,7 @@ export function revealCard({ router, voice, sfx }, card, total, { isNew = true }
   const next = h('button', { class: 'btn btn-gold', type: 'button', hidden: true }, 'Continuer');
   const stage = h('div', { class: 'card-stage' }, h('div', { class: 'card-halo' }), h('h2', null, isNew ? 'Nouvelle carte !' : 'Ta carte'), wrap, hint, next);
   bindCardImages(stage);
-  stage.style.setProperty('--aura', AURA[card.theme] || '#7c3aed');
+  stage.style.setProperty('--aura', AURA[card.theme] || '#ebb25c');
   const ov = openOverlay(router, { content: stage, label: 'Carte', onClose: () => voice.stop() });
   const untilt = tilt(ov.el, wrap);
   voice.say(isNew ? 'Tu as gagné une carte ! Touche-la pour la retourner !' : 'Touche la carte pour la retourner !');
