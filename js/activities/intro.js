@@ -7,6 +7,7 @@
 
 import { h } from '../ui/dom.js';
 import { wordEl } from '../ui/word.js';
+import { wordPic } from '../ui/pictures.js';
 
 export function runIntro(step, api) {
   const { voice, cur, sfx } = api;
@@ -18,7 +19,7 @@ export function runIntro(step, api) {
   const card = h('div', { class: 'paper intro-card' },
     h('div', { class: `grapheme read${step.show.length > 3 ? ' long' : ''}`, lang: 'fr' }, step.show),
     single ? h('div', { class: 'upper read', 'aria-hidden': 'true' }, `${step.show.toUpperCase()}`) : null,
-    anchor ? h('div', { class: 'anchor', 'aria-hidden': 'true' }, anchor.emoji) : null,
+    anchor ? h('div', { class: 'anchor', 'aria-hidden': 'true' }, wordPic(anchor)) : null,
     anchor ? wordEl(anchor.parsed, { className: 'h2' }) : null,
     syls.length ? h('div', { class: 'row wrap centered' }, syls) : null);
   const go = h('button', { class: 'btn btn-primary btn-block', type: 'button', 'data-autofocus': true }, 'C\'est parti ! ▶');

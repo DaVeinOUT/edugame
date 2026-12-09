@@ -10,6 +10,7 @@
 import { h, sleep } from '../ui/dom.js';
 import { setMood } from '../ui/kaya.js';
 import { listenButton, cheer, praise, noteSupport } from './common.js';
+import { wordPic } from '../ui/pictures.js';
 
 /**
  * @returns {Promise<{ outcome: 'ok'|'ko'|'help' }>}
@@ -18,7 +19,7 @@ export function runBuild(q, api) {
   const { voice, sfx } = api;
   const word = q.word;
   const card = h('div', { class: 'paper prompt-card' },
-    h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, word.emoji),
+    h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, wordPic(word)),
     listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(word.text, { slowWord: true, caption: '🔊' }); }, 'Réécouter le mot'));
   const slotEls = q.slots.map(s => h('div', { class: `slot${s.mute ? ' mute' : ''}`, 'aria-hidden': 'true' }, s.mute ? s.g : ''));
   const order = q.slots.map((s, i) => (s.mute ? -1 : i)).filter(i => i >= 0);

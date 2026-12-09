@@ -1,5 +1,23 @@
 # État de reprise — EDUCA
 
+## 9 décembre 2026 — Illustrations « Tanière » intégrées (265 sur 355)
+
+Le porteur a fourni 265 images générées avec ChatGPT d'après `docs/design/images-a-generer.md` (archive `educa-taniere-265-images.zip`). Contrôlées sur planches : style homogène (pâte à modeler, mur terracotta), sujets conformes aux mots-repères, aucune lettre visible.
+
+Résultat concret :
+- **72 cartes illustrées** (66 sons, 6 exploits) dans `assets/cards/` : WebP 640 × 896 et 160 × 224 fournis, recadrés en 5:7. La moto et le premier livre sont remplacés par leur version tanière (même identifiant, version 2).
+- **177 images de mots sur 263** dans `assets/mots/` et **16 avatars sur 16** dans `assets/avatars/`, réduits à 256 × 256 (WebP, transparence conservée).
+- Nouveau composant `js/ui/pictures.js` (`wordPic`, `avatarPic`) : l'image prend la place de l'émoji (présentation du son, mot à écouter, mot à construire, réponses en images ; avatar de l'accueil, du choix, des profils et des réglages). Un mot sans image, ou un fichier qui ne se charge pas, garde son émoji. Les images sont décoratives ; les boutons gardent leur nom accessible (ajout du nom de l'animal et de `aria-pressed` dans les réglages).
+- `AVATAR_NAMES` déplacé dans `js/core/schema.js` pour éviter un import circulaire entre l'accueil et l'espace des grands (toujours réexporté par `welcome.js`).
+- Outil reproductible `scripts/art/import-taniere.mjs` : copie les cartes, réduit mots et avatars par le navigateur, régénère `js/data/card-art.js` et `js/data/pictures.js`. Provenance et liste des 90 images manquantes (86 mots, 4 diplômes) dans `docs/design/images-taniere/`.
+- Hors ligne : les nouveaux dossiers sont sous `assets/`, déjà copié par `scripts/build-site.mjs` et précaché par `sw.js`. Poids ajouté ≈ 4,8 Mo (cartes 2,6 Mo, mots 2,1 Mo, avatars 0,13 Mo) ; `sw.js` liste 739 fichiers.
+
+Commandes exécutées le 9 décembre 2026 : `npm test` 161/161 ; `CHROMIUM_PATH=Brave npm run test:e2e` 47/47 ; `npm run release` puis `node scripts/release.mjs --check` à jour. Captures téléphone et tablette de l'accueil, de l'album et de la présentation d'un son vérifiées.
+
+Défauts restants : 86 mots et les 4 diplômes sans image ; les cadres de vignettes de l'album gardent les couleurs de thème (bleu nuit, vert sombre) qui jurent avec la tanière ; « Options de Kaya » visible par l'enfant ; validation par un enfant réel non faite.
+
+Prochaine action exacte : quand le reste du lot arrive, relancer `node scripts/art/import-taniere.mjs <dossier>` puis `npm run release` ; ensuite accorder les cadres de cartes à la palette de la tanière.
+
 ## 9 décembre 2026 — La tanière appliquée au jeu, album, Élo retiré, tests muets
 
 Choix du porteur : direction C (la tanière) avec l'album de B. Résultat concret :

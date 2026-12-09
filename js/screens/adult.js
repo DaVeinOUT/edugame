@@ -19,6 +19,8 @@ import { toast } from '../ui/fx.js';
 import { hashPin, checkPin, isPin, PIN_LENGTH } from '../core/pin.js';
 import { recordingSupported, startRecording, saveRecording, deleteRecording, loadRecordings, clearRecordings } from '../services/recordings.js';
 import { OFFLINE_LABELS } from '../services/offline.js';
+import { avatarPic } from '../ui/pictures.js';
+import { AVATAR_NAMES } from '../core/schema.js';
 
 /* Sons que l'adulte peut enregistrer à la place de ceux du jeu (consonnes
    d'abord : ce sont elles qu'il faut entendre sans voyelle). */
@@ -272,8 +274,9 @@ function settingsTab(p, ctx) {
       h('label', null, 'Prénom', nameInput),
       btn('Enregistrer le prénom', () => set(() => ({ name: cleanName(nameInput.value) }))),
       h('h3', null, 'Animal'), h('div', { class: 'pick-grid' }, AVATARS.map(a => h('button', {
-        type: 'button', class: `pick${p.avatar === a ? ' selected' : ''}`, onclick: () => set(() => ({ avatar: a })),
-      }, a))),
+        type: 'button', class: `pick${p.avatar === a ? ' selected' : ''}`, 'aria-label': AVATAR_NAMES[a] || a, 'aria-pressed': p.avatar === a ? 'true' : 'false',
+        onclick: () => set(() => ({ avatar: a })),
+      }, avatarPic(a)))),
       h('h3', null, 'Âge'), h('div', { class: 'seg' }, AGES.map(a => h('button', { type: 'button', 'aria-pressed': p.age === a ? 'true' : 'false', onclick: () => set(() => ({ age: a })) }, `${a} ans`))),
       h('h3', null, 'Univers'), h('div', { class: 'seg' }, UNIVERSES.map(u => h('button', { type: 'button', 'aria-pressed': p.universe === u ? 'true' : 'false', onclick: () => set(() => ({ universe: u })) }, { jungle: '🌴 Jungle', ocean: '🌊 Océan', space: '🚀 Espace' }[u])))),
     section('Commencer plus loin',

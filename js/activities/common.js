@@ -9,6 +9,7 @@
 import { h } from '../ui/dom.js';
 import { setMood } from '../ui/kaya.js';
 import { burst, plusOne } from '../ui/fx.js';
+import { wordPic } from '../ui/pictures.js';
 
 export const PRAISE = ['Bravo !', 'Super !', 'Génial !', 'Parfait !', 'Bien joué !', 'Excellent !', 'Oui !'];
 export const praise = rand => PRAISE[Math.floor(rand() * PRAISE.length)];
@@ -30,7 +31,7 @@ export function choiceGrid(options, { kind = 'emoji', onHear = null } = {}) {
     const b = h('button', {
       type: 'button', class: `choice ${kind}`, 'data-id': o.id, 'data-say': o.say || '',
       'aria-label': o.say || o.text || o.id,
-    }, h('span', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: kind === 'letter' || kind === 'syllable' ? 'read' : '' }, o.text ?? o.emoji));
+    }, h('span', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: kind === 'letter' || kind === 'syllable' ? 'read' : '' }, o.text ?? (o.emoji ? wordPic({ text: o.id, emoji: o.emoji }) : '')));
     b.addEventListener('click', () => {
       if (done) return;
       done = true;

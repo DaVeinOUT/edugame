@@ -17,6 +17,7 @@ import { captionOf } from '../services/voice.js';
 import { profileBadge } from '../ui/profile-badge.js';
 import { icon } from '../ui/icons.js';
 import { CARD_ART } from '../data/card-art.js';
+import { avatarPic } from '../ui/pictures.js';
 
 const greeted = new Set();   // une salutation par enfant et par ouverture de l'app
 let warnedStorage = false;
@@ -122,7 +123,7 @@ export const hub = {
     view.append(
       h('div', { class: 'hub-head' },
         h('button', { class: 'avatar', type: 'button', 'aria-label': several ? 'Changer d\'enfant' : 'Mon profil',
-          onclick: () => router.go('profiles') }, p.avatar),
+          onclick: () => router.go('profiles') }, avatarPic(p.avatar)),
         h('div', { class: 'grow' }, h('div', { class: 'row wrap' }, h('div', { class: 'hub-name' }, p.name || 'Bonjour !'), profileBadge(p)),
           h('span', { class: 'wallet', 'aria-label': `${p.wallet} étoiles` }, icon('star'), String(p.wallet))),
         h('button', { class: 'icon-btn adult-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, icon('gear'))),

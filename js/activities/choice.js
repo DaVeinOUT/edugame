@@ -14,6 +14,7 @@ import { h, sleep } from '../ui/dom.js';
 import { wordEl, sentenceEl } from '../ui/word.js';
 import { spokenSyllables } from '../core/seg.js';
 import { choiceGrid, lock, mark, listenButton, cheer, comfort, praise, noteSupport } from './common.js';
+import { wordPic } from '../ui/pictures.js';
 
 function setupPrompt(q, api) {
   const { voice, cur } = api;
@@ -37,7 +38,7 @@ function setupPrompt(q, api) {
   } else if (q.kind === 'listen') {
     if (q.mode === 'contains') {
       kind = 'yesno';
-      card.append(h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, q.word.emoji));
+      card.append(h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, wordPic(q.word)));
     }
     card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.seq(q.prompt, { caption: q.caption }); }, 'Réécouter'));
     if (q.mode === 'initial') hear = o => voice.say(o.say, { slowWord: true });

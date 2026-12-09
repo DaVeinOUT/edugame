@@ -22,6 +22,13 @@ export const AVATARS = Object.freeze([
   '🐻', '🐶', '🐱', '🦄', '🐢', '🐬', '🦉', '🐙',
 ]);
 
+/** Nom dit à voix haute de chaque animal (choix, réglages, profils). */
+export const AVATAR_NAMES = {
+  '🐯': 'le tigre', '🦊': 'le renard', '🐼': 'le panda', '🐨': 'le koala', '🐸': 'la grenouille', '🦁': 'le lion',
+  '🐵': 'le singe', '🐰': 'le lapin', '🐻': 'l\'ours', '🐶': 'le chien', '🐱': 'le chat', '🦄': 'la licorne',
+  '🐢': 'la tortue', '🐬': 'le dauphin', '🦉': 'le hibou', '🐙': 'la pieuvre',
+};
+
 /* Repères persistants : 8 formes et 8 numéros/quantités donnent les 64
    premières variantes ; les numéros suivants permettent de plus grands groupes. */
 export const BADGE_SHAPES = Object.freeze([

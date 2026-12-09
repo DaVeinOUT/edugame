@@ -8,15 +8,12 @@
 
 import { h, clear } from '../ui/dom.js';
 import { kayaEl, setMood } from '../ui/kaya.js';
-import { AVATARS, assignProfileBadges, badgeInfo } from '../core/schema.js';
+import { AVATARS, AVATAR_NAMES, assignProfileBadges, badgeInfo } from '../core/schema.js';
 import { profileBadge } from '../ui/profile-badge.js';
 import { adultUnlocked, lockAdult } from './adult.js';
+import { avatarPic } from '../ui/pictures.js';
 
-export const AVATAR_NAMES = {
-  '🐯': 'le tigre', '🦊': 'le renard', '🐼': 'le panda', '🐨': 'le koala', '🐸': 'la grenouille', '🦁': 'le lion',
-  '🐵': 'le singe', '🐰': 'le lapin', '🐻': 'l\'ours', '🐶': 'le chien', '🐱': 'le chat', '🦄': 'la licorne',
-  '🐢': 'la tortue', '🐬': 'le dauphin', '🦉': 'le hibou', '🐙': 'la pieuvre',
-};
+export { AVATAR_NAMES };   // déplacé à côté de AVATARS (core/schema.js)
 
 const AGES = [
   { id: '4-6', ico: '🐣', label: '4 à 6 ans' },
@@ -72,7 +69,7 @@ export const welcome = {
       AVATARS.forEach(a => grid.append(h('button', {
         type: 'button', class: 'pick', 'aria-label': AVATAR_NAMES[a] || a,
         onclick: e => { pending.avatar = a; choose(grid, e.currentTarget, `${cap(AVATAR_NAMES[a] || '')} ! Super choix !`, stepAge); },
-      }, a)));
+      }, avatarPic(a))));
       body.append(grid);
     }
     function stepAge() {
@@ -114,7 +111,7 @@ export const welcome = {
       const preview = assignProfileBadges([...store.profiles(), { badgeId: null }]).at(-1);
       const info = badgeInfo(preview.badgeId);
       body.append(h('div', { class: 'profile-identity-preview' },
-        h('span', { class: 'avatar', 'aria-hidden': 'true' }, pending.avatar), profileBadge(preview),
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, avatarPic(pending.avatar)), profileBadge(preview),
         h('p', { class: 'note' }, `Ton repère : ${info.label}. Retrouve-le avec ton animal.`)), input, go);
       foot.append(backTo(stepWorld));
     }
