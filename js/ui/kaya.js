@@ -5,6 +5,7 @@ import { KAYA_FALLBACK } from './kaya-fallback.js';
 
 let visualHidden = false;
 let motionLimited = false;
+export const kayaMotionLimited = () => motionLimited;
 const now = () => performance.now();
 
 function paint(el) {

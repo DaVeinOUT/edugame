@@ -14,7 +14,7 @@ import { display } from '../core/elo.js';
 import { localDay } from '../core/time.js';
 import { openLevels, moduleRecord, controlePassed } from '../core/levels.js';
 import { classRows, toCSV, CLASS_COLUMNS, supportReport, soundGrid, SOUND_STATES } from '../core/report.js';
-import { AVATARS, UNIVERSES, AGES, cleanName } from '../core/schema.js';
+import { AVATARS, AGES, cleanName } from '../core/schema.js';
 import { toast } from '../ui/fx.js';
 import { hashPin, checkPin, isPin, PIN_LENGTH } from '../core/pin.js';
 import { recordingSupported, startRecording, saveRecording, deleteRecording, loadRecordings, clearRecordings } from '../services/recordings.js';
@@ -43,7 +43,7 @@ function soundsSection(ctx) {
     const has = voice.hasRecording(ph);
     const rec = btn('● Enregistrer', async () => {
       rec.disabled = true;
-      rec.textContent = '🎙️ Parlez…';
+      rec.textContent = 'Parlez…';
       try {
         const session = await startRecording();
         const blob = await session.done;
@@ -57,13 +57,13 @@ function soundsSection(ctx) {
         rec.textContent = '● Enregistrer';
       }
     });
-    const del = has ? btn('🗑️', async () => {
+    const del = has ? btn('Supprimer', async () => {
       await deleteRecording(ph);
       voice.setRecordings(await loadRecordings());
       router.refresh();
     }) : null;
     return h('tr', null, h('td', { class: 'read' }, ph), h('td', null, `comme dans « ${example} »`),
-      h('td', null, h('div', { class: 'row wrap' }, btn('▶', () => voice.sound(ph)), rec, del)),
+      h('td', null, h('div', { class: 'row wrap' }, btn('Écouter', () => voice.sound(ph)), rec, del)),
       h('td', { class: 'note' }, has ? 'votre voix ✓' : 'voix du jeu'));
   });
   return section('Les sons de Kaya', intro, h('table', { class: 'mini' }, h('tbody', null, rows)));
@@ -197,7 +197,7 @@ function levelsSection(p, ctx, points) {
       h('p', null, `Pas encore ouverts : ils s'ouvrent à la fin du chemin des sons, ou plus tôt si l\'enfant réussit déjà des exercices de ce niveau.`));
   }
   return section('Niveaux des grands (CE1 → 3e)', open.map(lv => h('div', { class: 'stack' },
-    h('h3', null, `${lv.grade} — ${lv.name}${controlePassed(p, lv.id) ? ' · contrôle réussi 🎓' : ''}`),
+    h('h3', null, `${lv.grade} — ${lv.name}${controlePassed(p, lv.id) ? ' · contrôle réussi' : ''}`),
     h('ul', null, L.modulesOf(lv.id).filter(m => !m.isControle).map(m => {
       const rec = moduleRecord(p, m.id);
       return h('li', null, `${m.title} : ${rec ? `${'★'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)} (${rec.tries} essai${rec.tries > 1 ? 's' : ''})` : 'pas encore fait'}`);
@@ -242,7 +242,7 @@ function progressTab(p, ctx) {
         h('li', null, `Cherchez ensemble des objets de la maison qui contiennent le son « ${step.show} ».`),
         h('li', null, `Tracez « ${step.show} » en grand dans le sable, la farine, ou du doigt dans le dos de l'enfant.`),
         readable.length ? h('li', null, `Lisez ensemble : ${readable.join(', ')}.`) : null)),
-    h('div', { class: 'row centered no-print' }, btn('🖨️ Imprimer le bilan', () => print(), 'btn btn-primary btn-sm')),
+    h('div', { class: 'row centered no-print' }, btn('Imprimer le bilan', () => print(), 'btn btn-primary btn-sm')),
   ];
 }
 
@@ -259,7 +259,7 @@ function settingsTab(p, ctx) {
   }, label)));
   const nameInput = h('input', { class: 'input', type: 'text', maxlength: '20', value: p.name, 'aria-label': 'Prénom' });
   return [
-    section(`Réglages de ${p.name || 'cet enfant'} ${p.avatar}`,
+    section(`Réglages de ${p.name || 'cet enfant'}`,
       h('p', { class: 'note' }, 'Chaque enfant a ses propres réglages : ils suivent l\'enfant sur une tablette partagée.'),
       h('h3', null, 'Police des lettres'), seg('font', [['andika', 'Andika (conseillée)'], ['opendyslexic', 'OpenDyslexic'], ['nunito', 'Nunito']]),
       h('p', { class: 'read center', style: { fontSize: '1.8rem' } }, 'lune · moto · b d p q'),
@@ -277,8 +277,7 @@ function settingsTab(p, ctx) {
         type: 'button', class: `pick${p.avatar === a ? ' selected' : ''}`, 'aria-label': AVATAR_NAMES[a] || a, 'aria-pressed': p.avatar === a ? 'true' : 'false',
         onclick: () => set(() => ({ avatar: a })),
       }, avatarPic(a)))),
-      h('h3', null, 'Âge'), h('div', { class: 'seg' }, AGES.map(a => h('button', { type: 'button', 'aria-pressed': p.age === a ? 'true' : 'false', onclick: () => set(() => ({ age: a })) }, `${a} ans`))),
-      h('h3', null, 'Univers'), h('div', { class: 'seg' }, UNIVERSES.map(u => h('button', { type: 'button', 'aria-pressed': p.universe === u ? 'true' : 'false', onclick: () => set(() => ({ universe: u })) }, { jungle: '🌴 Jungle', ocean: '🌊 Océan', space: '🚀 Espace' }[u])))),
+      h('h3', null, 'Âge'), h('div', { class: 'seg' }, AGES.map(a => h('button', { type: 'button', 'aria-pressed': p.age === a ? 'true' : 'false', onclick: () => set(() => ({ age: a })) }, `${a} ans`)))),
     section('Commencer plus loin',
       h('p', { class: 'note' }, 'Pour un enfant qui connaît déjà ses premiers sons : ouvrez le chemin jusqu\'à une étape. Les révisions vérifieront les acquis.'),
       h('div', { class: 'seg' }, ctx.cur.steps.map((s, i) => h('button', {
@@ -294,7 +293,7 @@ function installSection(ctx) {
   if (standalone) return section('Application', h('p', { class: 'note' }, 'EDUCA est installé sur cet appareil : il s\'ouvre comme une application, même sans internet.'));
   if (ctx.installPrompt) {
     return section('Installer EDUCA', h('p', { class: 'note' }, 'Une icône sur l\'écran d\'accueil, plein écran, et tout fonctionne sans internet.'),
-      btn('📲 Installer l\'application', async () => {
+      btn('Installer l\'application', async () => {
         const prompt = ctx.installPrompt;
         ctx.installPrompt = null;
         prompt.prompt();
@@ -402,16 +401,16 @@ function dataTab(ctx) {
           if (del.dataset.armed) { store.removeProfile(p.id); ctx.applyTheme(); router.refresh(); return; }
           del.dataset.armed = '1'; del.textContent = 'Confirmer ?'; del.className = 'btn btn-danger btn-sm';
         });
-        return h('tr', null, h('td', null, `${p.avatar} ${p.name || '(sans prénom)'}`), h('td', null, `étape ${p.path.open + 1}`), h('td', null, del));
+        return h('tr', null, h('td', null, avatarPic(p.avatar), ' ', p.name || AVATAR_NAMES[p.avatar]), h('td', null, `étape ${p.path.open + 1}`), h('td', null, del));
       }))),
-      btn('➕ Ajouter un enfant', () => router.go('welcome', { adding: true }), 'btn btn-primary btn-sm')),
+      btn('Ajouter un enfant', () => router.go('welcome', { adding: true }), 'btn btn-primary btn-sm')),
     section('Sauvegarde',
       h('p', { class: 'note' }, 'Aucune donnée ne quitte l\'appareil. Pour changer de tablette, exportez un fichier puis importez-le sur l\'autre appareil.'),
       h('p', { class: 'note' }, 'L’import réunit les cartes et les acquis des profils portant le même identifiant, sans additionner leurs compteurs : le maximum est conservé. Les réglages de cet appareil sont conservés lorsqu’il a déjà des profils. Sur un appareil vide, la limite quotidienne est restaurée. Le code adulte et les sons enregistrés au micro ne sont pas importés.'),
       h('div', { class: 'row wrap' },
-        btn('💾 Exporter tout', () => download(`educa-sauvegarde-${localDay()}.json`, store.exportAll())),
-        btn('📥 Importer', () => file.click())), file,
-      store.degraded ? h('p', { class: 'note' }, '⚠️ Ce navigateur n\'enregistre pas la progression (navigation privée ou stockage plein). Installez EDUCA sur l\'écran d\'accueil.') : null),
+        btn('Exporter tout', () => download(`educa-sauvegarde-${localDay()}.json`, store.exportAll())),
+        btn('Importer', () => file.click())), file,
+      store.degraded ? h('p', { class: 'note' }, 'Ce navigateur n\'enregistre pas la progression (navigation privée ou stockage plein). Installez EDUCA sur l\'écran d\'accueil.') : null),
     section('Effacer', h('p', { class: 'note' }, 'Supprime tous les profils, réglages, progrès et sons enregistrés au micro. Les fichiers du jeu téléchargés pour le hors ligne restent disponibles.'), wipe),
     section('Confidentialité',
       h('p', null, 'EDUCA fonctionne sans compte, sans serveur, sans publicité ni mesure d\'audience. Tout reste sur cet appareil (stockage local du navigateur). Les voix utilisées sont celles du téléphone.')),
@@ -448,14 +447,14 @@ function classTab(ctx, openChild) {
   const table = h('div', { class: 'table-wrap' }, h('table', { class: 'class-table' },
     h('thead', null, h('tr', null, CLASS_COLUMNS.map(([, label]) => h('th', { scope: 'col' }, label)))),
     h('tbody', null, rows.map(r => h('tr', null, CLASS_COLUMNS.map(([key]) => (key === 'name'
-      ? h('td', null, h('button', { type: 'button', class: 'link-btn', onclick: () => openChild(r.id) }, `${r.avatar} ${r.name}`))
+      ? h('td', null, h('button', { type: 'button', class: 'link-btn', onclick: () => openChild(r.id) }, avatarPic(r.avatar), ' ', r.name || AVATAR_NAMES[r.avatar]))
       : h('td', null, String(r[key])))))))));
   return [
     section(`La classe (${rows.length} enfants)`, table,
       h('p', { class: 'note' }, 'Force de lecture : le record de l\'enfant (il ne baisse jamais). « À surveiller » : la confusion la plus fréquente, travaillée automatiquement. Touchez un prénom pour voir ses progrès.'),
       h('div', { class: 'row wrap no-print' },
-        btn('🖨️ Imprimer', () => print(), 'btn btn-primary btn-sm'),
-        btn('📄 Exporter en tableur (CSV)', () => download(`educa-classe-${localDay()}.csv`, toCSV(rows), 'text/csv;charset=utf-8'), 'btn btn-soft btn-sm'))),
+        btn('Imprimer', () => print(), 'btn btn-primary btn-sm'),
+        btn('Exporter en tableur (CSV)', () => download(`educa-classe-${localDay()}.csv`, toCSV(rows), 'text/csv;charset=utf-8'), 'btn btn-soft btn-sm'))),
   ];
 }
 
@@ -486,17 +485,17 @@ export const adult = {
     const who = children.length > 1 && (tab === 'progres' || tab === 'reglages')
       ? h('div', { class: 'row wrap no-print' }, children.map(p => h('button', {
         type: 'button', class: 'btn btn-sm ' + (p.id === child?.id ? 'btn-primary' : 'btn-soft'), onclick: () => go({ child: p.id }),
-      }, `${p.avatar} ${p.name || ''}`)))
+      }, avatarPic(p.avatar), ' ', p.name || AVATAR_NAMES[p.avatar])))
       : null;
     let body;
     if (tab === 'appareil') body = deviceTab(ctx);
     else if (tab === 'donnees') body = dataTab(ctx);
     else if (tab === 'aide') body = helpTab();
     else if (tab === 'classe') body = classTab(ctx, id => go({ tab: 'progres', child: id }));
-    else if (!child) body = [section('Aucun enfant', btn('➕ Ajouter un enfant', () => router.go('welcome', { adding: true }), 'btn btn-primary'))];
+    else if (!child) body = [section('Aucun enfant', btn('Ajouter un enfant', () => router.go('welcome', { adding: true }), 'btn btn-primary'))];
     else body = tab === 'reglages' ? settingsTab(child, ctx) : progressTab(child, ctx);
     // Pas encore de code : les élèves qui lisent passent le défi des chiffres — on propose d'en choisir un.
-    const pinBanner = store.device().adultPin ? null : section('🔒 Protégez l\'espace des grands',
+    const pinBanner = store.device().adultPin ? null : section('Protégez l\'espace des grands',
       h('p', { class: 'note' }, 'Les élèves qui savent lire peuvent passer le petit défi des chiffres. Choisissez un code à 4 chiffres : il sera demandé à chaque entrée.'),
       pinForm(ctx));
     append(view, [

@@ -10,7 +10,7 @@
    ============================================================ */
 
 /* <release> — généré par scripts/release.mjs, ne pas éditer à la main */
-const CACHE_NAME = 'educa-62d534f4a4';
+const CACHE_NAME = 'educa-676758c318';
 const ASSETS = [
   './',
   './assets/avatars/avatar-chat.webp',
@@ -181,7 +181,13 @@ const ASSETS = [
   './assets/cards/son-y-640.webp',
   './assets/cards/son-z-160.webp',
   './assets/cards/son-z-640.webp',
+  './assets/kaya/kaya-aide.png',
+  './assets/kaya/kaya-fete.png',
+  './assets/kaya/kaya-idle-34.png',
+  './assets/kaya/kaya-idle-face.png',
   './assets/kaya/kaya-production-v3.glb',
+  './assets/kaya/kaya-repos.png',
+  './assets/kaya/kaya-salut.png',
   './assets/mots/mot-abeille.webp',
   './assets/mots/mot-ananas.webp',
   './assets/mots/mot-araignee.webp',
@@ -758,6 +764,7 @@ const ASSETS = [
   './confidentialite.html',
   './css/app.css',
   './css/cards.css',
+  './css/den.css',
   './css/fonts.css',
   './css/kaya.css',
   './fonts/OpenDyslexic-Bold.woff',
@@ -807,6 +814,7 @@ const ASSETS = [
   './js/nomodule.js',
   './js/screens/adult.js',
   './js/screens/collection.js',
+  './js/screens/den.js',
   './js/screens/games.js',
   './js/screens/hub.js',
   './js/screens/index.js',
@@ -818,6 +826,7 @@ const ASSETS = [
   './js/screens/trace.js',
   './js/screens/welcome.js',
   './js/services/errors.js',
+  './js/services/kaya-sounds.js',
   './js/services/offline.js',
   './js/services/phonemes.js',
   './js/services/play-time.js',
@@ -827,11 +836,13 @@ const ASSETS = [
   './js/services/voice.js',
   './js/ui/caption.js',
   './js/ui/cards.js',
+  './js/ui/den-template.js',
   './js/ui/dom.js',
   './js/ui/fx.js',
   './js/ui/icons.js',
   './js/ui/kaya-3d.js',
   './js/ui/kaya-animation.js',
+  './js/ui/kaya-den-3d.js',
   './js/ui/kaya-fallback.js',
   './js/ui/kaya-model.js',
   './js/ui/kaya.js',

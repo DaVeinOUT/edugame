@@ -1,5 +1,99 @@
 # État de reprise — EDUCA
 
+## 13 décembre 2026 — Bulle de consigne de Kaya
+
+Dans `css/app.css` et `js/ui/caption.js`, la consigne prend la largeur du texte dans une bulle brune centrée. Le portrait de Kaya et le haut-parleur ambré restent en place pendant le défilement. Toute la bulle déclenche la réécoute. Dans l’exercice oui/non à 685 × 702, la disposition côte à côte de l’image et du bouton audio laisse 55 px entre les commandes et la consigne courte, contre environ 6 px avant correction.
+
+Après revue indépendante, ajout dans `tests/e2e/support-activities.test.mjs` du contrôle de l’espace disponible et de la lecture des longues consignes au clavier. Deux audits axe ont signalé une zone de défilement sans focus. Le bouton porte maintenant le défilement et les deux audits passent. Vérification hors ligne sur Brave à 320, 390 et 685 px, avec les deux fonds. Une consigne longue reste sous les commandes sur ces trois formats.
+
+`npm test` réussit les 163 tests et `npm run test:e2e` filtré par `--test-name-pattern` les 11 parcours ciblés, dont le clavier et le mode lecteur d’écran. `npm run release`, `node scripts/release.mjs --check`, `node scripts/build-site.mjs "$OUT"` et `git diff --check` réussis. Cache `educa-676758c318` vérifié sur le port 8766. Prochaine vérification sur tablette physique, faire défiler au doigt une longue consigne puis toucher la bulle pour la réécouter.
+
+## 13 décembre 2026 — Masquer et afficher Kaya en leçon
+
+Dans `css/kaya.css`, les commandes « Masquer Kaya » et « Afficher Kaya » reprennent le libellé sur fond transparent et le chevron de l’accueil. La largeur laisse le texte sur une seule ligne et la cible mesure 44 px de haut. Le fond doux conserve un contraste adapté. Aucun changement de comportement ou de données.
+
+Fond crème reproduit avant correction. Contrôle hors ligne sur Brave des deux états à 320, 390 et 685 px, avec et sans fond doux. `tests/e2e/kaya.test.mjs` vérifie le fond, les dimensions et les deux actions au clavier. `npm test` réussit les 163 tests et `npm run test:e2e` filtré par `--test-name-pattern` les 10 parcours ciblés, dont la leçon au clavier. Revue indépendante effectuée.
+
+`npm run release`, `node scripts/release.mjs --check`, `node scripts/build-site.mjs "$OUT"` et `git diff --check` réussis. Version locale `educa-cb9028fd43` servie sur le port 8766. Prochaine vérification lors de la recette tactile sur tablette physique.
+
+## 13 décembre 2026 — Options de Kaya dans la tanière
+
+Sur l’accueil, le déclencheur crème de 36 px recouvrait le coussin. Dans `css/app.css`, le coussin est désormais placé sous les pattes et disparaît avec Kaya. Dans `css/kaya.css`, le libellé repose directement sur le sol, avec un chevron ambré, un menu brun et des cibles de 44 px. La commande compacte des leçons reste inchangée. Après revue, le contour clavier s’éclaircit quand Kaya est masqué et devient brun sur fond doux.
+
+`npm test` réussit les 163 tests. `npm run test:e2e` filtré par `--test-name-pattern` réussit 10 parcours sur Brave. Le test de `tests/e2e/kaya.test.mjs` vérifie aussi le libellé et la taille de la cible. Quatre parcours ciblés sur le clavier, les options et le masquage réussissent après le dernier ajustement de contraste. Vérifications visuelles ouvert et fermé à 320, 685 et 1024 px, avec un contrôle supplémentaire du fond doux. Sur le site local hors ligne, masquage, retour du focus par Échap et réaffichage vérifiés.
+
+`npm run release`, `node scripts/release.mjs --check`, `node scripts/build-site.mjs "$OUT"` et `git diff --check` réussis. Version locale `educa-3d81184e46` sur le port 8766. Prochaine vérification sur tablette physique lors de la recette tactile.
+
+## 13 décembre 2026 — Repère réservé à « Qui joue ? »
+
+Retrait du badge de l’accueil et de l’aperçu à la création dans `js/screens/hub.js` et `js/screens/welcome.js`. L’animal reste visible et les gains restent sous le prénom. Seul `js/screens/profiles.js` affiche le repère. Attribution et sauvegardes inchangées.
+
+Les nouveaux contrôles de `tests/e2e/{smoke,reliability}.test.mjs` ont reproduit les deux affichages avant correction. `npm test` réussit les 163 tests. Le lancement filtré de `npm run test:e2e` via `NODE_OPTIONS` est resté bloqué et a été interrompu. Relance directe avec `node --test --test-name-pattern` sur Brave, cinq parcours réussis dans `cards`, `smoke` et `reliability` (dont clavier et profils protégés), puis audit enfant réussi dans `a11y`. Revue indépendante sans défaut signalé.
+
+`npm run release`, `node scripts/release.mjs --check`, `node scripts/build-site.mjs "$OUT"` et `git diff --check` réussis. Version locale `educa-7d427f809d` sur le port 8766. Vérification hors ligne à 685 × 702 avec 7 étoiles sur l’accueil et « Étoile, repère 1 » sur le sélecteur. Prochaine vérification sur tablette lors de la recette habituelle avec deux enfants ayant le même animal.
+
+## 13 décembre 2026 — Une tanière commune et des commandes sans émojis
+
+Le profil se crée en choisissant l’animal et l’âge, puis le prénom facultatif. Retour revient à l’âge. L’espace des grands ne propose plus d’univers. La tanière utilise le mur terre cuite et le sol brun de `DESIGN.md`, les autres écrans ont un fond crème. Le fond doux, les polices et les autres aménagements restent individuels. Le champ historique `universe` reste compatible avec les sauvegardes v1 et v2 et ne commande plus l’affichage. Les identifiants des animaux, cartes et réponses sont inchangés.
+
+Sur l’accueil à 685 × 702, les 181 px de « lettres muettes » dépassaient du cube de 92 px et l’album agrandissait la vignette de 160 px à 290 px. Le cube accueille les groupes de une à trois lettres ou un livre, avec l’intitulé sous Jouer. L’album utilise l’image locale de 640 px et revient à la vignette si le grand fichier manque. Les titres de la carte ouverte et de l’introduction ont été contrôlés à 320 px. Les cartes sans mot d’appui emploient leurs exemples. Le repère de profil reste distinct du compteur d’étoiles.
+
+Les réécoutes et les autres commandes utilisent des SVG locaux ou un intitulé. Les réponses Oui et Non portent chacune un signe et un mot. Les 21 phrases utilisent les illustrations locales dans leur ordre d’origine et trois pictogrammes complémentaires. Si une image manque, le repli garde le mot évalué masqué et l’écoute est disponible pour les options illustrées. La révision a aussi rétabli la couleur des points de progression, le centrage des commandes audio et le rôle accessible du groupe d’étoiles. Sur les écrans courts, la disposition des réponses et des boutons tient compte de la place du sous-titre.
+
+Fichiers principaux dans `js/screens/`, `js/activities/`, `js/ui/{theme,icons,pictures,cards,fx}.js`, `js/core/{questions,schema}.js`, `css/{app,cards}.css`, `index.html`, `manifest.json`, `guide.html`, `confidentialite.html`, `sw.js` et `tests/e2e/{a11y,cards,reliability,smoke,support-activities}.test.mjs`.
+
+Vérifications locales sur Brave. `npm test` réussit les 163 tests unitaires. Les contrôles ciblés couvrent la création protégée, le changement de profil entre les trois anciens univers, la netteté à double densité, les deux réécoutes, les scènes de lecture et une illustration indisponible. Sonde Playwright sur les 66 étapes en Andika, Nunito et OpenDyslexic avec espacement maximal à 320 px, sans débordement constaté pour le cube, le titre d’introduction et la pastille des cartes. Captures à 685 × 702 et 320 × 640 dans un contexte isolé.
+
+Après `npm run release`, `node scripts/release.mjs --check` confirme `educa-b4e6caeda4`, 844 fichiers. `node scripts/build-site.mjs "$OUT"` réassemble le site local servi sur le port 8766. Vérification des fichiers du cache et de `sw.js` par comparaison binaire puis création d’un profil, chargement de l’illustration et réécoute en mode hors ligne. Aucune publication.
+
+Avec `CHROMIUM_PATH` défini, `npm run test:e2e` réussit les 57 parcours, dont la leçon au clavier seul. Durant ce passage, les dimensions des boutons d’âge, la taille du graphème d’introduction et la priorité CSS des points de progression ont été ajustées. Les audits axe de l’accueil et de la leçon avec et sans fond doux ont été rejoués avec succès. Une mesure prise trop tôt au redimensionnement de la page a été reproduite et synchronisée avec le nouveau format et le chargement des polices. Le test ciblé des réécoutes passe trois fois de suite, avec son assertion sur la place de la consigne conservée. `git diff --check` réussi.
+
+Prochaine vérification sur tablette physique — contrôler le toucher et la lisibilité des pictogrammes avec VoiceOver ou TalkBack. La validation automatique a utilisé Brave et des profils de test isolés.
+
+## 13 décembre 2026 — Chez Kaya intégré au jeu local
+
+Depuis l’accueil, le bouton « Chez Kaya » ouvre l’écran du jeu `den`. « Jouer » conserve le focus et sa destination pédagogique. Vivant propose le regard, les oreilles, la respiration et le profil. Attachant ajoute les caresses, le papillon, la sieste et le réveil. Compagnon, ouvert par défaut, ajoute les retrouvailles et un essai de lecture sans score. Le temps actif est compté et le plafond quotidien s’applique. Les trois cartes de la tanière sont des exemples et ne changent pas l’album.
+
+Le salut au toucher et les six bruitages utilisent le contexte audio local. La bulle de l’accueil permet d’entendre le son du jour lorsqu’il existe. La tanière ne synthétise aucune phrase et lit uniquement les fichiers humains « ananas », « lion », « moto » et « lama » sur demande. Le mode silencieux de l’appareil et le réglage lecteur d’écran donnent accès à une variante de mémoire visuelle. Les autres leçons conservent leurs consignes pédagogiques. Les champs facultatifs de confort `kayaLevel`, `kayaSounds`, `kayaCard` et `kayaGame` sont complétés à la lecture des profils existants et contrôlés à l’import. Aucun accès aux données de la démo autonome.
+
+Intégration dans `index.html`, `css/den.css`, `js/screens/{index,hub,den}.js`, `js/services/{kaya-sounds,voice}.js`, `js/ui/{den-template,kaya,kaya-3d,kaya-den-3d}.js`, `js/core/schema.js`, `guide.html`, `confidentialite.html` et `sw.js`. Le moteur et le GLB v3 existants restent locaux. Six poses PNG issues de `docs/design/propositions-accueil/img/` sont copiées dans `assets/kaya/` pour le repli sans WebGL. Aucun nouveau dossier de ressources ni dépendance. Environ 1,37 Mo ajoutés pour les nouveaux fichiers de l’application, dont 1,31 Mo pour les poses.
+
+Vérifications sur Brave avec `CHROMIUM_PATH` défini. `npm test` réussit les 163 tests. `npm run test:e2e` réussit les 50 parcours présents au lancement, dont la leçon au clavier seul. Les deux contrôles ajoutés ensuite (axe dans la tanière, plafond quotidien avec MP3 absent) font partie du contrôle ciblé suivant. `node --test --test-concurrency=1 --test-name-pattern='Chez Kaya' tests/e2e/{a11y,kaya}.test.mjs` réussit les cinq parcours ciblés, y compris les profils distincts, le clavier, axe, l’absence du MP3, le plafond quotidien, le modèle absent, la perte WebGL et la reprise hors ligne. La revue a conduit à couper un enregistrement tardif, respecter « Calmer les gestes » et retirer les salutations synthétiques de l’accueil. Le test Échap puis Retour a révélé une fermeture asynchrone du dialogue, corrigée et revérifiée.
+
+Après `npm run release`, `node scripts/release.mjs --check` confirme `educa-8d51a3ff80`. `node scripts/build-site.mjs "$OUT"` dans un dossier temporaire, comparaison des 844 fichiers du cache et de `sw.js` avec la source, réouverture sans réseau sur serveur Node local, trois allers-retours et contrôle à six largeurs de 320 à 1440 px. `git diff --check` réussi. Aucune publication.
+
+Prochaine vérification sur appareil réel — essayer « Coucou », « Câlin », « On lit ? » avec le haut-parleur de la tablette et VoiceOver ou TalkBack. La vérification automatique ne couvre ni l’appréciation du timbre par un enfant, ni une validation artistique ou pédagogique.
+
+## 13 décembre 2026 — Voix et bruitages de la démo chez Kaya
+
+Cette version remplace la voix témoin de la première démo. Kaya s’exprime par des appels, des soupirs et des ronronnements créés avec Web Audio. Les phrases restent écrites. Seuls les choix de cartes et l’écoute demandée dans l’exercice déclenchent les enregistrements humains locaux de « moto », « lion », « ananas » et « lama ». Le réglage « Petits sons de Kaya » laisse la lecture disponible. Les retrouvailles et la réactivation du son ne lisent aucun mot.
+
+Dans `docs/design/masterclass/kaya/`, modification de `kaya.js`, `renderer.js`, `room.css`, `index.html`, `portable.mjs`, `verifier.mjs` et `README.md`. Retrait du générateur `voix.mjs`. HTML autonome, vidéo et extrait audio actualisés hors dépôt. Aucun changement de la PWA ni publication.
+
+Depuis le dossier de la démo, `node portable.mjs "$DEST"` puis `node verifier.mjs "$DEST"` sous Brave ont validé la source et le fichier autonome, les contrôles audio, le clavier et les replis sur six largeurs, sans requête distante observée. À la racine, `npm test` réussit les 161 tests et `node scripts/release.mjs --check` confirme 833 fichiers à jour.
+
+Prochaine étape avant toute intégration éventuelle dans le jeu — écouter « Coucou », le câlin et la lecture d’une carte sur l’appareil cible pour juger le timbre et l’équilibre des volumes. L’essai avec un enfant reste à faire.
+
+## 13 décembre 2026 — Démonstration interactive de Kaya, trois niveaux
+
+Résultat local sur la référence `3e8ebbf` — [scène indépendante et mode d’emploi](../design/masterclass/kaya/README.md). Le niveau Vivant montre posture, respiration, oreilles, paupières, suivi de tête et profil. Attachant ajoute le câlin, le ronronnement, le papillon, la sieste et le réveil. Compagnon ajoute un choix de carte, le dernier style de jeu, les retrouvailles et un essai de discrimination. Seule la clé `demo-kaya:taniere:v1` est utilisée. Aucun changement de la PWA, du GLB, des gains ou des profils.
+
+Fichiers dans `docs/design/masterclass/kaya/` — index.html, room.css, kaya.js, renderer.js, voix.mjs, portable.mjs, verifier.mjs et README.md. Renvoi depuis la revue de design. Le fichier privé Kaya.html est assemblé hors dépôt à partir des ressources locales et d’une voix témoin française. Le rendu utilise le GLB v3 et Three.js r180 existants. Les yeux peints suivent par orientation de la tête. L’amplitude de la voix intégrée commande la mâchoire, sans visèmes.
+
+Vérifications — `npm test` 161/161, `npm run test:e2e -- --test-name-pattern='Kaya :|au clavier seul'` a exécuté toute la suite, 47/47, et `node scripts/release.mjs --check` confirme 833 fichiers à jour. Sous Brave, `node docs/design/masterclass/kaya/verifier.mjs "$DEST"` vérifie la source et le fichier autonome hors ligne. Six largeurs de 320 à 1440 px, clavier, changement d’ordre des mots, préférence rétablie après recharge, refus d’effacement, mouvements réduits, modèle absent et perte WebGL. Pendant la revue, correction des paupières restées fermées, du cadrage de profil, des annonces de préférence et de la fin des gestes en mode réduit.
+
+Limites et prochaine action — l’écoute sur appareil cible, le lecteur d’écran et les essais avec enfant restent à faire. Conditions de redistribution du modèle et de la voix à examiner avant diffusion. Attendre le choix du porteur sur les réactions à garder avant toute intégration.
+
+## 13 décembre 2026 — Étude de la tanière avec album, en attente de choix
+
+Référence locale mise à jour en avance rapide de `4fc52e2` à `3e8ebbf` (HEAD GitHub vérifié). [Proposition et diagnostic](../design/masterclass/README.md), [comparateur](../design/masterclass/comparer.html), [maquette interactive](../design/masterclass/index.html), recherches, inventaire et système de design sous `docs/design/masterclass/`. Sept écrans, 27 captures du jeu et 21 de la proposition. Les fichiers de la maquette restent hors du build. Aucune modification du jeu, de ses gains ou de ses données.
+
+Vérifications du 13 décembre avec Brave et les dépendances présentes. `npm test` réussit 161/161, `npm run test:e2e` 47/47 dont la leçon au clavier, `node scripts/release.mjs --check` confirme 833 fichiers à jour. `node docs/design/masterclass/verifier.mjs --captures` avec `CHROMIUM_PATH` défini vérifie 35 vues, les paires de couleurs et le parcours local. Les 21 paires du comparateur ont été ouvertes sous Brave. La revue a conduit à recentrer l’exercice sur la consonne, demander une première écoute, distinguer la copie visuelle sans son et isoler les réglages par profil fictif.
+
+Limites de l’étude. Poses fixes de Kaya v3, exemple de fin de séance et suivi fictifs. Essais avec enfant, lecteur d’écran, qualité audio et appareils réels à faire. La commande interactive `/skills` et le contenu réservé d’olloland.fr n’étaient pas accessibles. Aucune installation ni publication.
+
+Prochaine action exacte après décision du porteur — consigner son choix sur la porte et l’album, puis organiser le test d’observation du lot 0 s’il le retient. Attendre son accord avant toute intégration.
+
 ## 13 décembre 2026 — Lot complet d'illustrations (355 sur 355)
 
 Résultat concret : le porteur a fourni le lot complet (`educa-taniere-355-images.zip`). Les 265 images du premier lot sont identiques octet pour octet ; s'ajoutent 86 mots et les 4 diplômes. Le jeu a maintenant 76 cartes illustrées (66 sons, 6 exploits, 4 diplômes), 263 mots sur 263 et 16 avatars. Contrôle sur planches : style homogène, compteurs de zéro à dix exacts, aucune lettre visible ; neige, lettre et page ont un fond crème (signalé par le lot).

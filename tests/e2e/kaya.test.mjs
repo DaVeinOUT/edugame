@@ -15,7 +15,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function hub({ reduced = false, profileReduced = false, missing = false, webgl = true, canvas2d = true, broken = false, decode = false, delay = false, sw = false } = {}) {
+async function hub({ siblings = false, screenReader = true, reduced = false, profileReduced = false, missing = false, webgl = true, canvas2d = true, broken = false, decode = false, delay = false, sw = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 },
     serviceWorkers: sw ? 'allow' : 'block', reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await context.addInitScript(({ webgl, canvas2d, decode }) => {
@@ -43,13 +43,16 @@ async function hub({ reduced = false, profileReduced = false, missing = false, w
   if (missing) await page.route('**/js/ui/kaya-3d.js', route => route.abort());
   if (broken) await page.route('**/assets/kaya/*.glb', route => route.fulfill({ status: 200, body: 'invalid GLB' }));
   await page.goto(url);
-  await page.evaluate(({ profileReduced }) => {
+  await page.evaluate(({ profileReduced, screenReader, siblings }) => {
     const at = Date.now(), id = 'pkaya001';
-    localStorage.setItem('educa2:device', JSON.stringify({ schema: 2, createdAt: at, muted: false, activeId: id, order: [id] }));
+    localStorage.setItem('educa2:device', JSON.stringify({ schema: 2, createdAt: at, muted: false, activeId: id, order: siblings ? [id, 'pkaya002'] : [id] }));
     localStorage.setItem(`educa2:p:${id}`, JSON.stringify({ id, createdAt: at, name: 'Léa', avatar: '🦊', age: '7-9', universe: 'jungle',
-      cards: [], stats: { answers: 11 }, path: { open: 0, stars: {} }, comfort: { screenReader: true, reducedMotion: profileReduced } }));
-  }, { profileReduced });
-  await page.reload(); await page.waitForSelector('.btn-play');
+      cards: [], stats: { answers: 11 }, path: { open: 0, stars: {} }, comfort: { screenReader, reducedMotion: profileReduced } }));
+    if (siblings) localStorage.setItem('educa2:p:pkaya002', JSON.stringify({
+      id: 'pkaya002', createdAt: at, name: 'Noé', avatar: '🐢', comfort: { screenReader: true },
+    }));
+  }, { profileReduced, screenReader, siblings });
+  await page.reload(); await page.waitForSelector(siblings ? '.who' : '.btn-play');
   return { page, context, releaseModel, modelStarted };
 }
 
@@ -185,6 +188,8 @@ test('Kaya : options repliées, navigation clavier et retour du focus par Échap
   try {
     await page.waitForSelector('[data-model="gltf"]');
     const summary = page.locator('.kaya-options summary');
+    assert.equal(await summary.innerText(), 'Options de Kaya');
+    assert.ok(await summary.evaluate(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth));
     assert.equal(await page.getByRole('button', { name: 'Repos', exact: true }).isVisible(), false);
     await summary.focus(); await page.keyboard.press('Space');
     await page.keyboard.press('Tab');
@@ -201,6 +206,208 @@ test('Kaya : options repliées, navigation clavier et retour du focus par Échap
     await page.keyboard.press('Escape');
     await page.click('.btn-play'); await page.click('text=C\'est parti');
     assert.equal(await page.locator('.kaya-options').count(), 0, 'les exercices gardent leur commande compacte');
-    assert.equal(await page.getByRole('button', { name: 'Masquer Kaya', exact: true }).isVisible(), true);
+    await page.mouse.move(0, 0);
+    for (const name of ['Masquer Kaya', 'Afficher Kaya']) {
+      const toggle = page.getByRole('button', { name, exact: true });
+      assert.ok(await toggle.isVisible());
+      assert.equal(await toggle.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+      assert.ok(await toggle.evaluate(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth));
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.isVisible('.lesson-top .kaya-visual'), name === 'Afficher Kaya');
+    }
+  } finally { await context.close(); }
+});
+
+async function observeDenAudio(page) {
+  await page.evaluate(() => {
+    window.denAudio = { words: [], speech: [], sounds: [] };
+    if (window.speechSynthesis) speechSynthesis.speak = u => window.denAudio.speech.push(u.text);
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.includes('/audio/mots/')) window.denAudio.words.push(this.src.split('/').pop());
+      return play.call(this);
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const samples = this.buffer.getChannelData(0);
+      if (samples.every(Number.isFinite) && samples.some(v => Math.abs(v) > .001)) {
+        window.denAudio.sounds.push(Math.round(this.buffer.duration * 100));
+      }
+      return start.apply(this, args);
+    };
+  });
+}
+
+test('Chez Kaya : les trois niveaux, gestes et mots enregistrés restent disponibles hors ligne', async () => {
+  const { page, context } = await hub({ sw: true, screenReader: false });
+  try {
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('.visit-kaya');
+    await observeDenAudio(page);
+    await page.click('.screen-hub .kaya-visual');
+    await page.click('.visit-kaya');
+    await page.waitForSelector('#kaya canvas[data-clip]');
+    assert.equal(await page.locator('[data-kaya-canvas]').count(), 1);
+    const action = id => page.click('[data-action=' + id + ']');
+    const level = n => page.click('.den-levels [data-level="' + n + '"]');
+    await level(1);
+    await action('ear');
+    await action('side');
+    assert.equal(await page.getAttribute('[data-action=side]', 'aria-pressed'), 'true');
+    await action('watch');
+    await page.waitForSelector('#surprise img[src$="ballon.webp"]');
+    await action('rest');
+    await level(2);
+    await action('pet');
+    await action('play');
+    await action('sleep');
+    await page.waitForSelector('main.night');
+    await page.click('#kaya');
+    assert.equal(await page.locator('main.night').count(), 0);
+    await level(3);
+    await page.click('[data-card=m]');
+    await action('pet');
+    await action('return');
+    assert.match(await page.textContent('#den-caption'), /moto/);
+    const audio = await page.evaluate(() => window.denAudio);
+    assert.deepEqual(audio.words, ['moto.mp3']);
+    assert.deepEqual(audio.sounds, [52, 39, 245, 44, 104, 52, 245, 245]);
+    await page.click('#settings');
+    await page.uncheck('#sounds');
+    await page.keyboard.press('Escape');
+    await action('wave');
+    assert.equal(await page.isVisible('#repeat'), false);
+    await action('read');
+    await page.getByText('lama', { exact: true }).click();
+    assert.match(await page.textContent('#den-caption'), /d’abord/);
+    await page.click('#sound');
+    await page.click('#sound');
+    assert.deepEqual(await page.evaluate(() => window.denAudio.words), ['moto.mp3']);
+    await page.click('#hear');
+    await page.waitForSelector('#den-caption:has-text("entendu")');
+    await page.getByText('lala', { exact: true }).click();
+    await page.click('#repeat');
+    await page.waitForSelector('#den-caption:has-text("entendu")');
+    await page.getByText('lama', { exact: true }).click();
+    await page.waitForSelector('#den-caption:has-text("trouvé")');
+    assert.deepEqual(await page.evaluate(() => window.denAudio),
+      { speech: [], sounds: audio.sounds, words: ['moto.mp3', 'lama.mp3', 'lama.mp3'] });
+    await page.click('#back');
+    await page.waitForSelector('.screen-hub');
+    await page.reload();
+    await page.click('.visit-kaya');
+    await page.waitForSelector('[data-card=m][aria-pressed=true]');
+    assert.match(await page.textContent('#den-caption'), /moto/);
+    assert.equal(await page.isChecked('#sounds'), false);
+    const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('educa2:p:pkaya001')));
+    assert.equal(profile.comfort.kayaGame, 'pet');
+    assert.equal(profile.stats.answers, 11);
+    assert.deepEqual(profile.cards, []);
+    assert.ok(profile.stats.seconds > 0);
+    await page.click('#settings');
+    await page.click('#clear');
+    await page.keyboard.press('Escape');
+    await page.goBack();
+    await page.waitForSelector('.btn-play');
+    assert.equal(await page.locator('#kaya').count(), 0);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('educa2:p:pkaya001')).comfort.kayaCard), '');
+  } finally { await context.close(); }
+});
+
+test('Chez Kaya : repli, clavier, lecteur d’écran et arrêt de la scène en mode réduit', async () => {
+  const { page, context } = await hub({ broken: true });
+  try {
+    await observeDenAudio(page);
+    await page.click('.kaya-options summary');
+    await page.click('.kaya-motion');
+    await page.focus('.visit-kaya');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.screen-den.still #render:has-text("indisponible")');
+    await page.waitForFunction(() => window.__pendingFrames() === 0);
+    await page.click('#kaya');
+    await page.waitForSelector('#fallback[src$="kaya-repos.png"]');
+    assert.ok(await page.isDisabled('#sound'));
+    await page.click('[data-action=read]');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.isVisible('#answers'), false);
+    assert.equal(await page.textContent('#den-caption'), 'lama');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.isVisible('#answers'), true);
+    assert.doesNotMatch(await page.textContent('#den-caption'), /lama/);
+    await page.keyboard.press('Escape');
+    await page.click('[data-card=l]');
+    assert.deepEqual(await page.evaluate(() => window.denAudio), { words: [], sounds: [], speech: [] });
+    await page.click('#back');
+    await page.waitForSelector('.btn-play');
+    await page.waitForFunction(() => window.__pendingFrames() === 0);
+  } finally { await context.close(); }
+});
+
+test('Chez Kaya : souvenirs distincts, perte du contexte 3D et retour dans la leçon', async () => {
+  const { page, context } = await hub({ siblings: true });
+  try {
+    const visit = async name => {
+      await page.locator('.who').filter({ hasText: name }).click();
+      await page.click('.visit-kaya');
+    };
+    await visit('Léa');
+    await page.waitForSelector('#kaya canvas');
+    await page.$eval('#kaya canvas', c => c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await page.waitForSelector('#render:has-text("indisponible")');
+    await page.click('[data-card=a]');
+    await page.click('[data-action=play]');
+    await page.click('.den-levels [data-level="2"]');
+    await page.click('#back');
+    await page.click('.hub-head .avatar');
+    await visit('Noé');
+    await page.waitForSelector('main[data-level="3"]');
+    assert.equal(await page.locator('#cards [aria-pressed=true]').count(), 0);
+    await page.click('[data-card=m]');
+    await page.click('#back');
+    await page.click('.hub-head .avatar');
+    await visit('Léa');
+    await page.waitForSelector('main[data-level="2"]');
+    await page.click('.den-levels [data-level="3"]');
+    await page.waitForSelector('[data-card=a][aria-pressed=true]');
+    await page.click('#back');
+    await page.click('.btn-play');
+    await page.waitForSelector('.intro-card');
+    assert.equal(await page.locator('#kaya').count(), 0);
+    assert.ok(await page.locator('[data-kaya-canvas]').count() <= 1);
+  } finally { await context.close(); }
+});
+
+test('Chez Kaya : le plafond quotidien couvre la tanière, y compris si un mot ne se charge pas', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await page.route('**/audio/mots/lama.mp3', route => route.abort());
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { localDay } = await import('./js/core/time.js');
+      const id = 'pkayarest', createdAt = Date.now();
+      localStorage.setItem('educa2:device', JSON.stringify({
+        schema: 2, createdAt, activeId: id, order: [id], dailyMinutes: 1,
+      }));
+      localStorage.setItem('educa2:p:' + id, JSON.stringify({
+        id, createdAt, name: 'Lou', stats: { seconds: 59, days: { [localDay()]: 59 } },
+      }));
+    });
+    await page.reload();
+    await page.waitForSelector('.visit-kaya');
+    await observeDenAudio(page);
+    await page.click('.visit-kaya');
+    await page.click('[data-action=read]');
+    await page.click('#hear');
+    await page.waitForSelector('#den-caption:has-text("indisponible")');
+    await page.getByText('lama', { exact: true }).click();
+    assert.match(await page.textContent('#den-caption'), /d’abord/);
+    await page.waitForSelector('.screen-hub .visit-kaya:disabled', { timeout: 10000 });
+    assert.ok(await page.isDisabled('.btn-play'));
+    assert.deepEqual(await page.evaluate(() => window.denAudio), { words: ['lama.mp3'], speech: [], sounds: [] });
   } finally { await context.close(); }
 });

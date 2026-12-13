@@ -5,7 +5,7 @@ import { createKayaAnimator } from './kaya-animation.js';
 
 const MODEL_URL = new URL('../../assets/kaya/kaya-production-v3.glb', import.meta.url);
 
-function disposeScene(scene) {
+export function disposeScene(scene) {
   const geometries = new Set(), materials = new Set(), textures = new Set(), skeletons = new Set();
   scene.traverse(obj => {
     if (obj.geometry) geometries.add(obj.geometry);
@@ -22,7 +22,7 @@ function disposeScene(scene) {
   scene.clear();
 }
 
-async function loadModel(signal) {
+export async function loadModel(signal) {
   const abort = new AbortController();
   let expired = false, timer, cancel;
   const deadline = new Promise((_, reject) => {

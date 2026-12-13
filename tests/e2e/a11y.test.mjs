@@ -1,7 +1,7 @@
 /* ============================================================
    A11Y.TEST.MJS — Accessibilité vérifiée par axe-core (WCAG 2.2 AA)
-   Chaque écran que voit l'enfant ou l'adulte est audité, dans un
-   monde clair et dans le monde sombre (« l'espace »), ainsi que
+   Chaque écran que voit l'enfant ou l'adulte est audité, avec les couleurs
+   de la tanière et avec le fond doux, ainsi que
    chaque type d'exercice des niveaux des grands. Toute violation
    « grave » ou « critique » fait échouer le test.
    (bypassCSP : seulement pour injecter axe ; le jeu, lui, garde sa CSP.)
@@ -43,10 +43,8 @@ async function audit(page, label) {
   await page.waitForTimeout(SETTLE_MS);
   const found = await page.evaluate(async ({ src, tags }) => {
     if (!window.axe) (0, eval)(src);
-    // axe ne sait pas mesurer un contraste sur un dégradé : on pose, le temps de l'audit, la couleur
-    // la plus défavorable du fond (la plus claire en monde sombre, la plus foncée sinon).
-    const dark = document.body.classList.contains('u-space');
-    const worst = getComputedStyle(document.body).getPropertyValue(dark ? '--bg1' : '--bg2').trim();
+    // Avec le fond doux, tester la teinte la plus foncée du dégradé.
+    const worst = getComputedStyle(document.body).getPropertyValue('--bg2').trim();
     const before = document.body.style.background;
     document.body.style.background = worst;
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: tags } });
@@ -61,21 +59,28 @@ async function audit(page, label) {
   return found.map(f => `${label} → ${f}`);
 }
 
-async function createChild(page, problems, { world = 0, name = 'Léa' } = {}) {
+async function createChild(page, problems, { softBg = false, name = 'Léa' } = {}) {
   await page.goto(url);
   problems.push(...await audit(page, 'bienvenue'));
   await page.click('.pick >> nth=0');
   await page.waitForSelector('text=Quel âge as-tu ?');
   problems.push(...await audit(page, 'âge'));
   await page.click('.choice-big >> nth=0');
-  await page.waitForSelector('text=Dans quel monde veux-tu jouer ?');
-  problems.push(...await audit(page, 'monde'));
-  await page.click(`.choice-big >> nth=${world}`);
   await page.waitForSelector('input.input');
   problems.push(...await audit(page, 'prénom'));
   await page.fill('input.input', name);
   await page.click('text=C\'est parti');
   await page.waitForSelector('.btn-play');
+  if (softBg) {
+    await page.evaluate(() => {
+      const key = 'educa2:p:' + JSON.parse(localStorage.getItem('educa2:device')).activeId;
+      const p = JSON.parse(localStorage.getItem(key));
+      p.comfort.softBg = true;
+      localStorage.setItem(key, JSON.stringify(p));
+    });
+    await page.reload();
+    await page.waitForSelector('body.soft-bg .btn-play');
+  }
 }
 
 async function childScreens(page, problems, tag) {
@@ -93,29 +98,29 @@ async function childScreens(page, problems, tag) {
   problems.push(...await audit(page, `${tag} leçon (question)`));
 }
 
-test('écrans de l\'enfant, monde clair : aucune violation WCAG 2.2 AA grave', async () => {
+test('écrans de l\'enfant, tanière : aucune violation WCAG 2.2 AA grave', async () => {
   const { context, page } = await open();
   const problems = [];
-  await createChild(page, problems, { world: 0 });
-  await childScreens(page, problems, 'jungle');
+  await createChild(page, problems);
+  await childScreens(page, problems, 'tanière');
   assert.deepEqual(problems, []);
   await context.close();
 });
 
-test('monde sombre (« l\'espace ») : contrastes conformes partout', async () => {
+test('fond doux : contrastes conformes partout', async () => {
   const { context, page } = await open();
   const problems = [];
-  await createChild(page, problems, { world: 2, name: 'Noé' });
-  await childScreens(page, problems, 'espace');
+  await createChild(page, problems, { softBg: true, name: 'Noé' });
+  await childScreens(page, problems, 'fond doux');
   assert.deepEqual(problems, []);
   await context.close();
 });
 
-test('espace des grands : la porte et tous les onglets, monde clair et monde sombre', async () => {
+test('espace des grands : la porte et tous les onglets, tanière et fond doux', async () => {
   const problems = [];
-  for (const [world, tag] of [[0, 'clair'], [2, 'sombre']]) {
+  for (const [softBg, tag] of [[false, 'tanière'], [true, 'fond doux']]) {
     const { context, page } = await open();
-    await createChild(page, problems, { world });
+    await createChild(page, problems, { softBg });
     await page.click('button[aria-label="Espace des grands"]');
     problems.push(...await audit(page, `porte (${tag})`));
     const words = (await page.textContent('.panel .h1')).split(',').map(w => w.trim());
@@ -124,6 +129,7 @@ test('espace des grands : la porte et tous les onglets, monde clair et monde som
     const tabs = await page.$$eval('[role="tablist"] [role="tab"], [role="tablist"] button', els => els.map(e => e.textContent.trim()));
     for (const t of tabs) {
       await page.click(`[role="tablist"] >> text="${t}"`);
+      assert.equal(await page.getByText('Univers', { exact: true }).count(), 0);
       problems.push(...await audit(page, `adulte (${tag}) · ${t}`));
     }
     assert.ok(tabs.length >= 4, `onglets trouvés : ${tabs}`);
@@ -277,4 +283,20 @@ test('pages publiques (guide de l\'enseignant, confidentialité) : accessibles',
   }
   assert.deepEqual(problems, []);
   await context.close();
+});
+
+test('Chez Kaya : contrôles, réglages et choix de lecture accessibles', async () => {
+  const { context, page } = await open();
+  try {
+    const problems = [];
+    await createChild(page, problems);
+    await page.click('.visit-kaya');
+    problems.push(...await audit(page, 'tanière'));
+    await page.click('#settings');
+    problems.push(...await audit(page, 'réglages de Kaya'));
+    await page.click('dialog .close');
+    await page.click('[data-action=read]');
+    problems.push(...await audit(page, 'lecture dans la tanière'));
+    assert.deepEqual(problems, []);
+  } finally { await context.close(); }
 });

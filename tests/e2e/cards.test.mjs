@@ -153,3 +153,34 @@ test('après installation complète, les deux illustrations sont consultables sa
     assert.equal((await saved(page)).stats.answers, 24);
   } finally { await context.close(); }
 });
+
+test('Accueil : la leçon tient dans la porte et la carte reste nette à double densité', async () => {
+  const context = await browser.newContext({ viewport: { width: 685, height: 702 }, deviceScaleFactor: 2,
+    serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.evaluate(async () => {
+      const { STEPS } = await import('./js/data/curriculum.js');
+      const id = 'pwindow01', createdAt = Date.now(), open = STEPS.findIndex(s => s.id === 'muettes');
+      localStorage.setItem('educa2:device', JSON.stringify({ schema: 2, createdAt, activeId: id, order: [id] }));
+      localStorage.setItem('educa2:p:' + id, JSON.stringify({ id, createdAt, universe: 'space',
+        cards: ['r_first', 'r_streak'], path: { open }, comfort: { font: 'opendyslexic', spacing: 'xwide' } }));
+    });
+    await page.reload();
+    await page.waitForSelector('.door');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.textContent('.door-text small'), 'Les lettres muettes');
+    for (const width of [685, 320, 390, 1024]) {
+      await page.setViewportSize({ width, height: 702 });
+      assert.ok(await page.$eval('.door-cube', el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
+      assert.ok(await page.$eval('.window-pane img', async img => {
+        await img.decode();
+        return img.naturalWidth >= img.clientWidth * devicePixelRatio && img.naturalHeight >= img.clientHeight * devicePixelRatio;
+      }));
+    }
+    await page.click('.album-window');
+    await page.waitForSelector('.collection');
+    assert.equal(await page.locator('.coll-item:not(.locked)').count(), 2);
+  } finally { await context.close(); }
+});

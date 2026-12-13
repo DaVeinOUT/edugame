@@ -6,7 +6,7 @@
    • lire un mot : le mot est écrit (coloré), l'enfant touche l'image —
      le mot n'est PAS dit avant la réponse : c'est l'enfant qui lit
    • phrase : lire, puis toucher l'image qui correspond exactement
-   L'aide (💡) existe partout ; l'utiliser compte « avec aide »
+   L'aide existe partout ; l'utiliser compte « avec aide »
    (demi-information pour l'Élo, jamais une punition).
    ============================================================ */
 
@@ -24,16 +24,16 @@ function setupPrompt(q, api) {
   let help = null;
   if (q.kind === 'sound') {
     kind = 'letter';
-    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.sound(q.ph, { caption: '🔊' }); }, 'Réécouter le son'));
+    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.sound(q.ph, { caption: 'Écoute…' }); }, 'Réécouter le son'));
     help = () => voice.seq(q.anchor ? ['Écoute :', { sound: q.ph }, '. Comme dans', { word: q.anchor }, '.']
       : ['Écoute bien :', { sound: q.ph }, { pause: 300 }, { sound: q.ph }]);
   } else if (q.kind === 'hearword') {
     kind = 'syllable';
-    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(q.answer, { slowWord: true, caption: '🔊' }); }, 'Réécouter le mot'));
+    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(q.answer, { slowWord: true, caption: 'Écoute…' }); }, 'Réécouter le mot'));
     help = () => voice.seq([{ word: q.answer }, { pause: 300 }, { word: q.answer }]);
   } else if (q.kind === 'syllable') {
     kind = 'syllable';
-    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(q.answer, { slowWord: true, caption: '🔊' }); }, 'Réécouter la syllabe'));
+    card.append(listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(q.answer, { slowWord: true, caption: 'Écoute…' }); }, 'Réécouter la syllabe'));
     help = () => voice.seq([{ word: q.answer }, { pause: 300 }, { word: q.answer }]);
   } else if (q.kind === 'listen') {
     if (q.mode === 'contains') {
@@ -49,6 +49,8 @@ function setupPrompt(q, api) {
     help = () => voice.seq(spokenSyllables(q.word.parsed).flatMap(s => [{ word: s }, { pause: 250 }]));
   } else if (q.kind === 'sentence') {
     kind = 'pair';
+    // La commande d'écoute d'une scène ne s'affiche qu'en cas d'image manquante.
+    hear = o => voice.seq(o.pictures.map(word => ({ word })), { caption: 'Écoute…' });
     card.append(sentenceEl(q.sentence, { className: 'big-sentence' }));
     help = () => voice.seq(q.sentence.words.map(w => ({ word: w.text })));
   }

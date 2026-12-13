@@ -1,32 +1,26 @@
 /* ============================================================
    SCREENS/WELCOME.JS — Faire connaissance (création d'un enfant)
-   Quatre questions, toutes parlées, aucune ne demande de lire :
+   Trois questions, toutes parlées, aucune ne demande de lire :
    son animal (qui servira à se reconnaître sur une tablette de
-   classe), son âge, son univers, et — facultatif — son prénom,
+   classe), son âge et — facultatif — son prénom,
    qu'un grand peut écrire.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h, clear } from '../ui/dom.js';
 import { kayaEl, setMood } from '../ui/kaya.js';
-import { AVATARS, AVATAR_NAMES, assignProfileBadges, badgeInfo } from '../core/schema.js';
-import { profileBadge } from '../ui/profile-badge.js';
+import { AVATARS, AVATAR_NAMES } from '../core/schema.js';
 import { adultUnlocked, lockAdult } from './adult.js';
-import { avatarPic } from '../ui/pictures.js';
+import { avatarPic, wordPic } from '../ui/pictures.js';
 
 export { AVATAR_NAMES };   // déplacé à côté de AVATARS (core/schema.js)
 
 const AGES = [
-  { id: '4-6', ico: '🐣', label: '4 à 6 ans' },
-  { id: '7-9', ico: '🌱', label: '7 à 9 ans' },
-  { id: '10-12', ico: '🌳', label: '10 à 12 ans' },
-  { id: '13-15', ico: '🎓', label: '13 ans et plus' },
+  { id: '4-6', ico: 'poussin', label: '4 à 6 ans' },
+  { id: '7-9', ico: 'feuille', label: '7 à 9 ans' },
+  { id: '10-12', ico: 'arbre', label: '10 à 12 ans' },
+  { id: '13-15', ico: 'médaille', label: '13 ans et plus' },
 ];
-const WORLDS = [
-  { id: 'jungle', ico: '🌴', label: 'La jungle' },
-  { id: 'ocean', ico: '🌊', label: 'L\'océan' },
-  { id: 'space', ico: '🚀', label: 'L\'espace' },
-];
-
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const welcome = {
@@ -37,7 +31,7 @@ export const welcome = {
       router.go('adult', { createProfile: true }, { replace: true });
       return undefined;
     }
-    const pending = { avatar: null, age: null, universe: null };
+    const pending = { avatar: null, age: null };
     let alive = true;
     const kaya = kayaEl({ size: 'small' });
     const bubble = h('button', { class: 'bubble', type: 'button' });
@@ -50,7 +44,7 @@ export const welcome = {
       h('div', { class: 'topbar' }, back, h('h1', { class: 'title' }, params.adding ? 'Un nouvel ami' : 'Bienvenue !')),
       h('div', { class: 'kaya-row' }, kaya, bubble), body, foot);
     bubble.addEventListener('click', () => voice.say(bubble.textContent));
-    const speak = text => { bubble.textContent = text; voice.say(text); };
+    const speak = text => { bubble.replaceChildren(icon('sound'), text); voice.say(text); };
     const backTo = fn => h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: fn }, '← Retour');
 
     const choose = (grid, btn, say, next) => {
@@ -78,26 +72,10 @@ export const welcome = {
       const grid = h('div', { class: 'stack' });
       AGES.forEach(a => grid.append(h('button', {
         type: 'button', class: 'choice-big',
-        onclick: e => { pending.age = a.id; choose(grid, e.currentTarget, a.label, stepWorld); },
-      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, a.ico), a.label)));
+        onclick: e => { pending.age = a.id; choose(grid, e.currentTarget, a.label, stepName); },
+      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, wordPic({ text: a.ico })), a.label)));
       body.append(grid);
       foot.append(backTo(stepAvatar));
-    }
-    function stepWorld() {
-      clear(body); clear(foot);
-      speak('Dans quel monde veux-tu jouer ?');
-      const grid = h('div', { class: 'stack' });
-      WORLDS.forEach(w => grid.append(h('button', {
-        type: 'button', class: 'choice-big',
-        onclick: e => {
-          pending.universe = w.id;
-          document.body.classList.remove('u-jungle', 'u-ocean', 'u-space');
-          document.body.classList.add(`u-${w.id}`);
-          choose(grid, e.currentTarget, `${w.label} !`, stepName);
-        },
-      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, w.ico), w.label)));
-      body.append(grid);
-      foot.append(backTo(stepAge));
     }
     function stepName() {
       clear(body); clear(foot);
@@ -108,12 +86,9 @@ export const welcome = {
       });
       const go = h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => finish(input.value) }, 'C\'est parti ! ▶');
       input.addEventListener('keydown', e => { if (e.key === 'Enter') finish(input.value); });
-      const preview = assignProfileBadges([...store.profiles(), { badgeId: null }]).at(-1);
-      const info = badgeInfo(preview.badgeId);
       body.append(h('div', { class: 'profile-identity-preview' },
-        h('span', { class: 'avatar', 'aria-hidden': 'true' }, avatarPic(pending.avatar)), profileBadge(preview),
-        h('p', { class: 'note' }, `Ton repère : ${info.label}. Retrouve-le avec ton animal.`)), input, go);
-      foot.append(backTo(stepWorld));
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, avatarPic(pending.avatar))), input, go);
+      foot.append(backTo(stepAge));
     }
     function finish(name) {
       if (!alive) return;

@@ -91,7 +91,7 @@
 .sound-art { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .sound-art .g { font-family: var(--read-font); font-size: 74px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 2px 0 var(--fam-deep, #2c1810); }
 .sound-art .g.long { font-size: 40px; }
-.sound-art .e { font-size: 42px; line-height: 1; }
+.sound-art .e { font-size: 24px; line-height: 1; }
 
 /* Collection */
 .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px; }
@@ -116,10 +116,11 @@
 .card-image-stack { position: relative; width: 100%; height: 100%; min-height: 0; }
 .card-image-stack > img, .thumb-media > img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }   /* grande carte : illustration entière */
 .image-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.image-fallback .e { font-size: 64px; }
+.image-fallback .e { font-size: 24px; }
 .has-card-image > img { opacity: 1; }
 .has-card-image > .image-fallback { visibility: hidden; }
-.illustrated-graph { position: absolute; left: 7px; top: 7px; width: 49px; height: 55px; border-radius: 12px; background: #fff9eb; color: #342615; font-family: var(--read-font); font-size: 46px; font-weight: 700; line-height: 1; box-shadow: 0 2px 8px #34261540; }
+.illustrated-graph { position: absolute; left: 7px; top: 7px; display: grid; place-items: center; min-width: 49px; min-height: 55px; padding: 3px 6px; border-radius: 12px; background: #fff9eb; color: #342615; font-family: var(--read-font); font-size: 46px; font-weight: 700; line-height: 1; box-shadow: 0 2px 8px #34261540; }
+.illustrated-graph.long { max-width: calc(100% - 14px); min-height: 32px; font-size: 1.05rem; line-height: 1.2; text-wrap: balance; }
 .illustrated-card .divider { margin-top: 6px; }
 .illustrated-card .card-bottom { padding: 7px 10px; flex: none; }
 .illustrated-card .letter-name { font-family: var(--ui-font); font-size: 18px; letter-spacing: 0; }
@@ -133,7 +134,7 @@
 .illustrated-thumb { padding: 5px; gap: 5px; }
 .thumb-media { display: block; position: relative; width: 100%; height: 105px; overflow: hidden; border-radius: 10px; background: #bb522a; }
 .thumb-media > img { object-fit: cover; }
-.thumb-media .image-fallback { font-size: 40px; }
+.thumb-media .image-fallback { font-size: .9rem; overflow-wrap: anywhere; }
 .illustrated-thumb .g { font-size: 1.8rem; }
 .illustrated-thumb .n { font-size: .75rem; line-height: 1.2; opacity: 1; }
 

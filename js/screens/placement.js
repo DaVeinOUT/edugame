@@ -7,6 +7,7 @@
    tout le chemin des sons passe aux niveaux des grands.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h, sleep } from '../ui/dom.js';
 import { kayaEl } from '../ui/kaya.js';
 import { startPlacement, placementItem, recordPlacement, placementResult } from '../core/placement.js';
@@ -35,8 +36,8 @@ export const placement = {
     const quit = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Arrêter', onclick: () => router.go('hub', {}, { reset: true }) }, '✕');
     const stage = h('div', { class: 'stage' });
     const fb = h('div', { class: 'feedback', role: 'status' });
-    const replayBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter', hidden: true }, '🔊');
-    const dontKnow = h('button', { class: 'btn btn-soft', type: 'button', hidden: true }, '❓ Je ne sais pas');
+    const replayBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter', hidden: true }, icon('sound'));
+    const dontKnow = h('button', { class: 'btn btn-soft', type: 'button', hidden: true }, icon('question'), 'Je ne sais pas');
     view.append(h('div', { class: 'lesson-top' }, quit, count, kaya), stage, fb, h('div', { class: 'stage-actions' }, replayBtn, dontKnow));
     let replayFn = null;
     replayBtn.addEventListener('click', () => replayFn?.());
@@ -54,7 +55,7 @@ export const placement = {
     function intro() {
       const go = h('button', { class: 'btn btn-gold btn-block', type: 'button', 'data-autofocus': true }, '▶ On joue !');
       const zero = h('button', { class: 'btn btn-soft btn-block', type: 'button' }, 'Je commence au début');
-      stage.replaceChildren(h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '🧭'),
+      stage.replaceChildren(h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, icon('compass')),
         h('p', { class: 'h2' }, 'Où j\'en suis ?'), h('p', null, 'Quelques mots pour savoir où commencer. Ce n\'est pas un contrôle !')), go, zero);
       voice.say(INTRO);
       return new Promise(resolve => {
@@ -100,7 +101,7 @@ export const placement = {
         : ctx.profile().path.open > 0 ? `Merci ! Tu connais déjà plein de choses. On commence au son « ${step.show} ».`
           : 'Merci ! On va commencer ensemble, tout au début. Tu vas voir, c\'est super !';
       const go = h('button', { class: 'btn btn-gold btn-block', type: 'button', 'data-autofocus': true, onclick: () => router.go('hub', {}, { reset: true }) }, 'C\'est parti ▶');
-      const card = h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, res.all ? '🏆' : '🧭'), h('p', { class: 'h2' }, say));
+      const card = h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, res.all ? icon('star') : icon('compass')), h('p', { class: 'h2' }, say));
       stage.replaceChildren(card, go);
       api.feedback('', '');
       if (res.all) burst(card, { count: 14 });

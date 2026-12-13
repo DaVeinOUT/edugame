@@ -6,6 +6,8 @@
    ============================================================ */
 
 import { kayaEl, companionEvent } from './kaya.js';
+import { h } from './dom.js';
+import { icon } from './icons.js';
 
 /**
  * @param {HTMLElement} el conteneur #caption (vide)
@@ -13,20 +15,36 @@ import { kayaEl, companionEvent } from './kaya.js';
  */
 export function mountCaption(el, voice) {
   const mini = kayaEl({ size: 'tiny' });
-  const text = document.createElement('div');
-  text.className = 'caption-text';
-  el.replaceChildren(mini, text);
+  mini.setAttribute('aria-hidden', 'true');
+  const text = h('span', { class: 'caption-text' });
+  const replay = h('button', { type: 'button', class: 'caption-replay' },
+    h('span', { class: 'sr-only' }, 'Réécouter le sous-titre : '), text);
+  el.replaceChildren(mini, replay, icon('sound'));
   el.removeAttribute('aria-hidden');
   let timer = null;
+  const keepVisible = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove('show'), Math.max(2600, text.textContent.length * 95));
+  };
   voice.onCaption(t => {
     if (!t) return;
-    clearTimeout(timer);
     text.textContent = t;
+    replay.scrollTop = 0;
     el.classList.add('show');
-    timer = setTimeout(() => el.classList.remove('show'), Math.max(2600, t.length * 95));
+    keepVisible();
+  });
+  // Laisser le temps de parcourir les consignes longues sans quitter le bouton.
+  replay.addEventListener('scroll', keepVisible);
+  replay.addEventListener('keydown', event => {
+    if (replay.scrollHeight <= replay.clientHeight) return;
+    const line = parseFloat(getComputedStyle(text).lineHeight);
+    const delta = { ArrowDown: line, ArrowUp: -line, End: replay.scrollHeight, Home: -replay.scrollHeight }[event.key];
+    if (delta === undefined) return;
+    event.preventDefault();
+    replay.scrollTop += delta;
   });
   voice.onPlayback?.(speaking => companionEvent(mini, speaking ? 'speech-start' : 'speech-end'));
-  el.addEventListener('click', () => {
+  replay.addEventListener('click', () => {
     if (text.textContent) voice.say(text.textContent);
   });
 }

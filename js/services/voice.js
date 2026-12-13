@@ -185,7 +185,7 @@ function player() {
 }
 
 /** true : fin, false : erreur, null : annulation/remplacement. */
-function playFile(url, { rate = 1 } = {}) {
+function playFile(url, { rate = 1, onPlaying } = {}) {
   return new Promise(resolve => {
     pendingEnd?.(null);   // une nouvelle lecture remplace la précédente sans déclencher un secours
     try {
@@ -208,11 +208,16 @@ function playFile(url, { rate = 1 } = {}) {
         if (pendingEnd === finish) pendingEnd = null;
         resolve(ok);
       };
-      guard = setTimeout(() => finish(true), 4000);
+      guard = setTimeout(() => {
+        if (onPlaying) {
+          a.pause();
+          finish(false);
+        } else finish(true);
+      }, 4000);
       pendingEnd = finish;
       a.onended = () => finish(true);
       a.onerror = () => finish(false);
-      a.onplaying = () => { if (!done) playback(true); };
+      a.onplaying = () => { if (!done) { playback(true); onPlaying?.(); } };
       a.play().catch(() => finish(false));
     } catch {
       resolve(false);
@@ -378,6 +383,13 @@ export const voice = {
   setWordFiles(map, base) {
     st.wordFiles = new Map(Object.entries(map || {}));
     if (base) st.wordBase = base;
+  },
+  // Jeu d’écoute de la tanière. Aucun secours synthétique ni sous-titre révélant le mot.
+  recordedWord(text, onPlaying = () => {}) {
+    stop();
+    const file = st.wordFiles.get(text);
+    if (!file || st.muted || st.screenReader) return Promise.resolve(false);
+    return playFile(st.wordBase + file + '.mp3', { rate: st.slow ? WORD_SLOW_RATE : 1, onPlaying });
   },
   hasWord: text => st.wordFiles.has(String(text).trim().toLowerCase()),
   /** Sons purs enregistrés par l'adulte (Map phonème → URL). */

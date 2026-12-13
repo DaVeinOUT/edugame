@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  newProfile, sanitizeProfile, migrateLegacy, exportBundle, importBundle, mostAdvanced,
+  newProfile, sanitizeProfile, migrateLegacy, exportBundle, importBundle, mostAdvanced, mergeProfiles,
   emptyDevice, cleanName, SCHEMA_VERSION, DEFAULT_COMFORT,
 } from '../../js/core/schema.js';
 import { seededRandom } from '../../js/core/rng.js';
@@ -169,4 +169,18 @@ test('sanitizeDevice conserve un PIN valide et assainit types, liste, diagnostic
   assert.deepEqual(sanitizeDevice(emptyDevice(NOW), NOW), emptyDevice(NOW));
   assert.equal(sanitizeDevice({ adultPin: { salt: 'bad', hash: 'a'.repeat(64) } }, NOW).adultPin, null);
   assert.equal(sanitizeDevice({ order: Array.from({ length: 10001 }, (_, i) => `p${i}`) }, NOW).order.length, 10000);
+});
+
+test('Chez Kaya : anciens profils, préférences importées et fusion locale', () => {
+  const old = { id: 'pkaya0001', comfort: { font: 'nunito' }, cards: ['son-a'] };
+  const migrated = sanitizeProfile(old, NOW);
+  assert.deepEqual(migrated.comfort, { ...DEFAULT_COMFORT, font: 'nunito' });
+  assert.deepEqual(migrated.cards, old.cards);
+  const c = { ...migrated.comfort, kayaLevel: 2, kayaCard: 'm', kayaGame: 'pet', kayaSounds: false };
+  const saved = { ...migrated, comfort: c };
+  const restored = importBundle(exportBundle(emptyDevice(NOW), [saved], NOW), NOW).profiles[0];
+  assert.deepEqual(restored.comfort, c);
+  assert.deepEqual(mergeProfiles(restored, { ...migrated, stats: { ...migrated.stats, answers: 100 } }).comfort, c);
+  const invalid = sanitizeProfile({ ...old, comfort: { kayaLevel: '1', kayaCard: '__proto__', kayaGame: 'other' } }, NOW);
+  assert.deepEqual(invalid.comfort, DEFAULT_COMFORT);
 });

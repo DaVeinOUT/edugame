@@ -4,19 +4,20 @@
    qu'il a déjà appris : tracer, écouter, lire, écrire, réviser.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h } from '../ui/dom.js';
 import { hasReviewable } from '../core/levels.js';
 
 const GAMES = [
-  { id: 'trace', ico: '✍️', label: 'Tracer', say: 'Tracer les lettres avec ton doigt', go: r => r.go('trace') },
-  { ico: '🔁', label: 'Réviser', say: 'Réviser ce que tu as appris', go: r => r.go('lesson', { mode: 'practice' }) },
-  { ico: '👂', label: 'Écouter', say: 'Écouter les sons', go: r => r.go('lesson', { mode: 'practice', kinds: ['listen'] }) },
-  { ico: '🔤', label: 'Les sons', say: 'Reconnaître les sons et les syllabes', go: r => r.go('lesson', { mode: 'practice', kinds: ['sound', 'syllable'] }) },
-  { ico: '📖', label: 'Lire', say: 'Lire des mots et des phrases', go: r => r.go('lesson', { mode: 'practice', kinds: ['read', 'sentence'] }) },
-  { ico: '🧱', label: 'Écrire', say: 'Écrire des mots avec les tuiles', go: r => r.go('lesson', { mode: 'practice', kinds: ['build'] }) },
+  { id: 'trace', ico: 'pencil', label: 'Tracer', say: 'Tracer les lettres avec ton doigt', go: r => r.go('trace') },
+  { ico: 'repeat', label: 'Réviser', say: 'Réviser ce que tu as appris', go: r => r.go('lesson', { mode: 'practice' }) },
+  { ico: 'sound', label: 'Écouter', say: 'Écouter les sons', go: r => r.go('lesson', { mode: 'practice', kinds: ['listen'] }) },
+  { ico: 'letters', label: 'Les sons', say: 'Reconnaître les sons et les syllabes', go: r => r.go('lesson', { mode: 'practice', kinds: ['sound', 'syllable'] }) },
+  { ico: 'book', label: 'Lire', say: 'Lire des mots et des phrases', go: r => r.go('lesson', { mode: 'practice', kinds: ['read', 'sentence'] }) },
+  { ico: 'tiles', label: 'Écrire', say: 'Écrire des mots avec les tuiles', go: r => r.go('lesson', { mode: 'practice', kinds: ['build'] }) },
 ];
 
-const LEVELS_REVIEW = { id: 'review', ico: '📚', label: 'Niveaux', say: 'Réviser les niveaux des grands', go: r => r.go('lesson', { mode: 'review' }) };
+const LEVELS_REVIEW = { id: 'review', ico: 'book', label: 'Niveaux', say: 'Réviser les niveaux des grands', go: r => r.go('lesson', { mode: 'review' }) };
 
 export const games = {
   mount(view, params, ctx) {
@@ -34,7 +35,7 @@ export const games = {
       h('div', { class: 'tiles' }, list.map(g => h('button', {
         type: 'button', class: 'tile', 'aria-label': g.say,
         onclick: () => { sfx.tap(); voice.say(g.say); g.go(router); },
-      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, g.ico), g.label))));
+      }, icon(g.ico, 'ico'), g.label))));
     voice.say(screenReader ? 'Choisis ton jeu ! Tu peux écouter, lire, écrire ou réviser.'
       : 'Choisis ton jeu ! Tu peux tracer, écouter, lire, écrire ou réviser.');
     return () => voice.stop();

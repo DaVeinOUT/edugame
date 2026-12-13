@@ -7,6 +7,7 @@
    niveaux. Un niveau fermé dit toujours COMMENT l'ouvrir.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h } from '../ui/dom.js';
 import { display } from '../core/elo.js';
 import {
@@ -37,7 +38,7 @@ export const levels = {
       const ok = levelOpen && moduleOpen(L, p, m);
       const rec = moduleRecord(p, m.id);
       const passed = m.isControle && controlePassed(p, m.level);
-      const right = m.isControle ? (passed ? '✅' : '') : rec ? starsText(rec.stars) : '';
+      const right = m.isControle ? (passed ? icon('check') : '') : rec ? starsText(rec.stars) : '';
       const label = m.isControle ? 'Contrôle du niveau' : m.title;
       const cls = ['module-btn', m.isControle && 'controle', !ok && 'locked', next?.id === m.id && 'next'].filter(Boolean).join(' ');
       return h('button', {
@@ -52,7 +53,7 @@ export const levels = {
           sfx.tap();
           router.go('lesson', { mode: 'module', module: m.id });
         },
-      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, ok ? skillIcon(m.skill) : '🔒'),
+      }, h('span', { class: 'ico', 'aria-hidden': 'true' }, ok ? skillIcon(m.skill) : icon('lock')),
         h('span', { class: 'grow' }, label),
         h('span', { class: 'stars', 'aria-hidden': 'true' }, right));
     }
@@ -61,10 +62,10 @@ export const levels = {
       const isOpen = open.has(lv.id);
       return h('section', { class: `panel level-card${isOpen ? '' : ' locked'}` },
         h('div', { class: 'level-head' },
-          h('span', { class: 'h2', 'aria-hidden': 'true' }, isOpen ? (controlePassed(p, lv.id) ? '🎓' : '📘') : '🔒'),
+          h('span', { class: 'h2', 'aria-hidden': 'true' }, isOpen ? (controlePassed(p, lv.id) ? icon('cap') : icon('book')) : icon('lock')),
           h('h2', { class: 'grow' }, lv.name),
           h('span', { class: 'grade' }, lv.grade),
-          lv.intro ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Écouter : ${lv.name}`, onclick: () => voice.say(lv.intro) }, '🔊') : null),
+          lv.intro ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Écouter : ${lv.name}`, onclick: () => voice.say(lv.intro) }, icon('sound')) : null),
         isOpen ? null : h('p', { class: 'level-note' }, howToOpen(lv)),
         L.modulesOf(lv.id).map(m => moduleButton(m, isOpen)));
     });

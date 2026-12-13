@@ -8,6 +8,7 @@
    toujours d'avancer.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h, sleep } from '../ui/dom.js';
 import { shuffle } from '../core/rng.js';
 import { createPlayTime } from '../services/play-time.js';
@@ -35,10 +36,10 @@ export const trace = {
     const kaya = kayaEl({ size: 'tiny' });
     const holder = h('div', { class: 'stack' });
     const fb = h('div', { class: 'feedback', role: 'status' });
-    const clearBtn = h('button', { class: 'btn btn-soft', type: 'button', onclick: () => { board?.clear(); sfx.tap(); } }, '🧽 Effacer');
-    const skipBtn = h('button', { class: 'btn btn-soft', type: 'button', onclick: () => skip() }, 'Passer ⏭');
+    const clearBtn = h('button', { class: 'btn btn-soft', type: 'button', onclick: () => { board?.clear(); sfx.tap(); } }, 'Effacer');
+    const skipBtn = h('button', { class: 'btn btn-soft', type: 'button', onclick: () => skip() }, 'Passer');
     const doneBtn = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => check() }, 'J\'ai fini ✓');
-    const hearBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter', onclick: () => sayLetter() }, '🔊');
+    const hearBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter', onclick: () => sayLetter() }, icon('sound'));
     view.append(
       h('div', { class: 'topbar' },
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Retour', onclick: () => router.back() }, '←'),
@@ -109,7 +110,7 @@ export const trace = {
       busy = true;
       [clearBtn, skipBtn, doneBtn, hearBtn].forEach(b => { b.hidden = true; });
       holder.replaceChildren(h('div', { class: 'paper prompt-card' },
-        h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, traced ? '✍️' : '👍'),
+        h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, icon(traced ? 'pencil' : 'check')),
         h('p', { class: 'h2' }, traced ? 'Bravo !' : 'D\'accord !')));
       fb.textContent = '';
       await voice.say(traced

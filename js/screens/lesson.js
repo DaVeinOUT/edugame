@@ -11,6 +11,8 @@
    et « review » (révisions espacées des niveaux).
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
+import { wordPic } from '../ui/pictures.js';
 import { h, sleep } from '../ui/dom.js';
 import { kayaEl, setMood, companionEvent } from '../ui/kaya.js';
 import {
@@ -104,8 +106,8 @@ export const lesson = {
     const quitBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Arrêter', onclick: () => quit() }, '✕');
     const stage = h('div', { class: 'stage', 'aria-live': 'off', tabindex: '-1' });
     const fb = h('div', { class: 'feedback', role: 'status' });
-    const replayBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter la consigne', hidden: true }, '🔊');
-    const helpBtn = h('button', { class: 'btn btn-soft help-btn', type: 'button', 'aria-label': 'Aide de Kaya', hidden: true }, '💡 Aide');
+    const replayBtn = h('button', { class: 'icon-btn big', type: 'button', 'aria-label': 'Réécouter la consigne', hidden: true }, icon('sound'));
+    const helpBtn = h('button', { class: 'btn btn-soft help-btn', type: 'button', 'aria-label': 'Aide de Kaya', hidden: true }, icon('help'), 'Aide');
     const contBtn = h('button', { class: 'btn btn-primary', type: 'button', 'aria-label': 'Continuer', hidden: true }, 'Continuer ▶');
     const actions = h('div', { class: 'stage-actions' }, replayBtn, helpBtn, contBtn);
     view.append(h('div', { class: 'lesson-top' }, quitBtn, dots, kaya), stage, fb, actions);
@@ -156,9 +158,9 @@ export const lesson = {
     async function askBreak() {
       api.setReplay(null); api.setHelp(null); api.feedback('', '');
       companionEvent(kaya, 'rest');
-      const stop = h('button', { class: 'btn btn-gold', type: 'button' }, '😴 Pause');
+      const stop = h('button', { class: 'btn btn-gold', type: 'button' }, icon('moon'), 'Pause');
       const go = h('button', { class: 'btn btn-primary', type: 'button' }, 'Continuer ▶');
-      stage.replaceChildren(h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '🧃'),
+      stage.replaceChildren(h('div', { class: 'paper prompt-card' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, wordPic({ text: 'jus' })),
         h('p', { class: 'h2' }, 'On fait une pause ?')), h('div', { class: 'row centered wrap' }, stop, go));
       voice.say('Tu travailles depuis longtemps, bravo ! Ton cerveau apprend mieux avec des pauses. On fait une pause ?');
       return new Promise(res => { stop.onclick = () => res(true); go.onclick = () => res(false); });
@@ -168,7 +170,7 @@ export const lesson = {
       if (!items.length) {
         const mutedMsg = voice.muted && (mode === 'lesson' || mode === 'practice');
         stage.replaceChildren(h('div', { class: 'paper prompt-card' }, h('p', { class: 'h2' }, mutedMsg
-          ? '🔇 Le son est coupé. Pour apprendre les sons, il faut entendre Kaya : demande à un grand de le remettre !'
+          ? 'Le son est coupé. Pour apprendre les sons, il faut entendre Kaya : demande à un grand de le remettre !'
           : 'Pas encore d\'exercice ici !')));
         voice.say('Il n\'y a pas encore d\'exercice ici. Avance sur le chemin, et reviens plus tard !');
         await sleep(2500);
@@ -231,16 +233,16 @@ export const lesson = {
        { el, levels } : levels = le bouton mène déjà à l'écran des niveaux. */
     function nextButton(report) {
       const btn = (label, go, levels = false) => ({ el: h('button', { class: 'btn btn-gold btn-block', type: 'button', onclick: go }, label), levels });
-      const again = btn('Rejouer 🔁', () => router.go('lesson', { ...params }, { replace: true }));
+      const again = btn('Rejouer', () => router.go('lesson', { ...params }, { replace: true }));
       if (mode === 'lesson') {
         return report.unlocked ? btn('Son suivant ▶', () => router.go('lesson', { mode: 'lesson', step: stepIndex + 1 }, { replace: true })) : again;
       }
       if (mode !== 'module') return again;
       const p = ctx.profile();
       const nm = nextModule(L, p, cur, display(p.elo));
-      if (!nm) return report.passed ? btn('📚 Les niveaux', () => router.go('levels', {}, { replace: true }), true) : again;
+      if (!nm) return report.passed ? btn('Les niveaux', () => router.go('levels', {}, { replace: true }), true) : again;
       if (nm.id === module.id) return again;
-      const label = report.passed ? 'Niveau suivant ▶' : nm.isControle ? 'Le contrôle 🏁' : 'Module suivant ▶';
+      const label = report.passed ? 'Niveau suivant ▶' : nm.isControle ? 'Le contrôle' : 'Module suivant ▶';
       return btn(label, () => router.go('lesson', { mode: 'module', module: nm.id }, { replace: true }));
     }
 
@@ -252,13 +254,13 @@ export const lesson = {
       const good = mode === 'practice' || mode === 'review' || (report.isControle ? report.passed : report.stars >= 1);
       const graded = mode === 'lesson' || (mode === 'module' && !report.isControle);
       const starRow = graded
-        ? h('div', { class: 'result-stars', 'aria-label': `${report.stars} étoiles sur 3` }, [0, 1, 2].map(() => h('span', null, '⭐')))
+        ? h('div', { class: 'result-stars', role: 'img', 'aria-label': `${report.stars} étoiles sur 3` }, [0, 1, 2].map(() => icon('star')))
         : null;
       const next = nextButton(report);
       const levelsBtn = (mode === 'module' || mode === 'review') && !next.levels
-        ? h('button', { class: 'btn btn-soft btn-block', type: 'button', onclick: () => router.go('levels', {}, { replace: true }) }, '📚 Les niveaux')
+        ? h('button', { class: 'btn btn-soft btn-block', type: 'button', onclick: () => router.go('levels', {}, { replace: true }) }, 'Les niveaux')
         : null;
-      const homeBtn = h('button', { class: 'btn btn-soft btn-block', type: 'button', onclick: () => router.go('hub', {}, { reset: true }) }, '🏠 Accueil');
+      const homeBtn = h('button', { class: 'btn btn-soft btn-block', type: 'button', onclick: () => router.go('hub', {}, { reset: true }) }, 'Accueil');
       setMood(kaya, good ? 'happy' : 'oops', 2000);
       const title = mode === 'practice' || mode === 'review' ? `Belle séance${name} !`
         : report.isControle && report.passed ? `Contrôle réussi${name} !` : good ? `Bravo${name} !` : `Bien essayé${name} !`;

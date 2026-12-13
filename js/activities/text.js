@@ -6,11 +6,12 @@
    • pick   : toucher LE mot demandé dans la phrase (le verbe, le sujet…)
    • order  : remettre les mots dans l'ordre
    Kaya lit la consigne (l'aménagement habituel des élèves dyslexiques) ;
-   le texte, c'est l'enfant qui le lit — « 💡 Aide » peut le lire à voix
+   le texte, c'est l'enfant qui le lit — « Aide » peut le lire à voix
    haute ou rappeler la règle : ça compte « avec aide », jamais une punition.
    Après une erreur, la bonne réponse est montrée ET expliquée.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h, sleep } from '../ui/dom.js';
 import { setMood } from '../ui/kaya.js';
 import { shuffle } from '../core/rng.js';
@@ -18,11 +19,11 @@ import { PASS, homophones } from '../core/levels.js';
 import { choiceGrid, lock, mark, cheer, comfort, praise, noteSupport } from './common.js';
 
 const SKILL_ICON = {
-  lecture: '📖', comprehension: '🧠', orthographe: '✏️', grammaire: '🧩',
-  conjugaison: '⏰', vocabulaire: '💬', controle: '🏁', revision: '🔁',
+  lecture: 'book', comprehension: 'search', orthographe: 'pencil', grammaire: 'tiles',
+  conjugaison: 'clock', vocabulaire: 'chat', controle: 'flag', revision: 'repeat',
 };
 
-export const skillIcon = skill => SKILL_ICON[skill] || '📘';
+export const skillIcon = skill => icon(SKILL_ICON[skill] || 'book');
 
 /* Typographie française à l'écran : jamais « ! », « ? » ou « » » seuls en début de ligne. */
 export const typo = text => String(text).replace(/ ([!?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
@@ -93,7 +94,7 @@ async function runChoose(q, api) {
   let grid;
   if (q.type === 'pick') grid = wordPicker(q.options);
   else {
-    // Une réponse par ligne, pleine largeur : grandes cibles, texte aligné à gauche, 🔊 à droite —
+    // Une réponse par ligne, pleine largeur : grandes cibles, texte aligné à gauche, écoute à droite —
     // sauf si les réponses se prononcent pareil (a / à…) : les entendre n'aiderait pas, et tromperait.
     const sameSound = homophones(q.options.map(o => o.text));
     grid = choiceGrid(q.options.map(o => ({ ...o, text: typo(o.text), say: o.text })),

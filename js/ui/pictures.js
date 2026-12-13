@@ -1,29 +1,32 @@
-/* ============================================================
-   UI/PICTURES.JS — Images des mots et des avatars (direction « Tanière »)
-   L'image prend la taille de la police de son conteneur (1.25em), comme
-   l'émoji qu'elle remplace. Décorative : le nom vient du bouton ou du
-   texte voisin. Sans image, ou si le fichier ne se charge pas, l'émoji
-   reste affiché.
-   ============================================================ */
-
+/* Illustrations locales. Le bouton ou le texte voisin porte le nom accessible. */
 import { h } from './dom.js';
+import { icon } from './icons.js';
 import { WORD_ART, AVATAR_ART } from '../data/pictures.js';
+import { AVATAR_NAMES } from '../core/schema.js';
 
 function picture(src, fallback, cls) {
-  const img = h('img', { src, alt: '', width: 256, height: 256, decoding: 'async', draggable: 'false' });
-  const box = h('span', { class: `pic ${cls}`.trim(), 'aria-hidden': 'true' }, h('span', { class: 'pic-fallback' }, fallback || ''), img);
-  img.addEventListener('error', () => box.classList.add('pic-failed'));
+  const box = h('span', { class: `pic ${cls}`.trim(), 'aria-hidden': 'true' });
+  const fail = () => box.replaceChildren(fallback ? h('span', { class: 'pic-fallback' }, fallback) : icon('question', 'pic-missing'));
+  if (!src) fail();
+  else {
+    const img = h('img', { alt: '', width: 256, height: 256, decoding: 'async', draggable: 'false' });
+    img.addEventListener('error', fail, { once: true });
+    box.append(img);
+    img.src = src;
+  }
   return box;
 }
 
-/** Image d'un mot du parcours ({ text, emoji }). */
+// Décors et objets utilisés seulement dans les scènes des phrases.
+const SCENE_ICONS = { 'ballon de foot': 'ball', repas: 'meal', pré: 'meadow' };
+
 export function wordPic(word, cls = '') {
-  const src = word && WORD_ART[word.text];
-  return src ? picture(src, word.emoji, cls) : h('span', { class: `pic-emoji ${cls}`.trim(), 'aria-hidden': 'true' }, word?.emoji || '');
+  const text = word?.text;
+  if (SCENE_ICONS[text]) return icon(SCENE_ICONS[text], cls);
+  // Le mot peut être la réponse à écrire. Ne jamais le révéler en cas de panne.
+  return picture(WORD_ART[text], null, cls);
 }
 
-/** Image de l'animal choisi par l'enfant (identifiant = émoji enregistré dans le profil). */
-export function avatarPic(emoji, cls = '') {
-  const src = AVATAR_ART[emoji];
-  return src ? picture(src, emoji, cls) : h('span', { class: `pic-emoji ${cls}`.trim(), 'aria-hidden': 'true' }, emoji);
+export function avatarPic(id, cls = '') {
+  return picture(AVATAR_ART[id], AVATAR_NAMES[id], cls);
 }

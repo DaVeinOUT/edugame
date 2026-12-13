@@ -90,7 +90,7 @@ function listenQuestion(item, cur, ctx) {
     word: { text: w.text, emoji: w.emoji },
     prompt: ['Est-ce que tu entends le son', { sound: ph }, 'dans', { word: w.text }, '?'],
     caption: 'Tu entends ce son dans ce mot ?',
-    options: [{ id: 'oui', emoji: '👍', say: 'oui' }, { id: 'non', emoji: '👎', say: 'non' }],
+    options: [{ id: 'oui', say: 'oui' }, { id: 'non', say: 'non' }],
     answer: yes ? 'oui' : 'non', guess: 0.5, ph,
   };
 }
@@ -203,11 +203,17 @@ function hearwordQuestion(item, cur, ctx) {
 
 function sentenceQuestion(item, cur, ctx) {
   const s = cur.sentences.find(x => x.id === item.id);
+  // Les clés historiques des réponses restent stables. Une scène peut répéter un animal.
+  const names = new Map(cur.words.map(w => [w.emoji.replaceAll('\ufe0f', ''), w.text]));
+  names.set('⚽', 'ballon de foot').set('🍽', 'repas').set('🌿', 'pré');
   return {
     sentence: s,
     prompt: ['Lis la phrase, puis touche la bonne image.'],
     caption: 'Lis la phrase, puis touche la bonne image.',
-    options: shuffle([s.pic, ...s.alt], ctx.rand).map(p => ({ id: p, emoji: p })),
+    options: shuffle([s.pic, ...s.alt], ctx.rand).map(id => {
+      const pictures = Array.from(id.replaceAll('\ufe0f', ''), key => names.get(key));
+      return { id, pictures, say: pictures.join(', ') };
+    }),
     answer: s.pic, guess: 1 / 3,
   };
 }

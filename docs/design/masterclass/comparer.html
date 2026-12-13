@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>La tanière de Kaya · Revue de design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../../assets/avatars/avatar-tigre.webp">
+<style>
+@font-face{font-family:Nunito;src:url(../../../fonts/nunito-400-900.woff2);font-weight:400 900}
+*{box-sizing:border-box}
+body{margin:0 auto;background:#fff6e3;color:#371c14;font:650 1.05rem/1.45 Nunito,sans-serif;max-width:1550px;padding:24px 4vw}
+header,nav,section,figure{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1,p,figure{margin:0}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;line-height:1.15}
+small{font-size:1rem;color:#974327;font-weight:900}
+nav{margin:24px 0 16px;border-block:1px solid #d5b79c;padding-block:12px;gap:6px}
+button,select,header a{color:inherit;font:850 1rem Nunito,sans-serif;background:none;border:0;border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+select{border:2px solid #974327;margin-left:auto}
+button[aria-pressed=true]{background:#26584c;color:#fff6e3}
+header a{background:#ffbf48;text-decoration:none;padding:14px 20px;box-shadow:0 4px #b15a1f}
+section{align-items:start;gap:3%;justify-content:center;margin:20px auto}
+figure{width:48.5%;flex-direction:column;gap:8px}
+figcaption{font-weight:900}
+img{display:block;width:100%;border-radius:12px;box-shadow:0 6px 12px #371c1426}
+figure a{max-width:100%}
+section[data-w="375"]{max-width:760px}
+section[data-w="768"]{max-width:1080px}
+footer{padding-top:10px;font-size:1rem}
+a{color:#773218}
+:focus-visible{outline:4px solid #165549;outline-offset:3px}
+@media(max-width:620px){figure{width:100%;margin-bottom:20px}select{margin:0}body{padding:16px}}
+</style>
+<body>
+<header><div><small>EDUCA · Proposition du 13 décembre 2026</small><h1>La tanière de Kaya</h1></div><a id="open" href="index.html">Essayer la maquette →</a></header>
+<nav aria-label="Comparer les écrans"><select aria-label="Format"><option value="375">Téléphone · 375</option><option value="768">Tablette · 768</option><option value="1440">Ordinateur · 1440</option></select></nav>
+<p aria-live="polite"></p>
+<section aria-label="Comparaison">
+<figure><figcaption>Jeu actuel</figcaption><a><img alt=""></a></figure>
+<figure><figcaption>Proposition</figcaption><a><img alt=""></a></figure>
+</section>
+<footer>Les images s’ouvrent en taille réelle. Le jeu montre une première leçon sur « a ». La maquette suit un autre exemple, à la septième étape, sur « m ». Les profils sont fictifs. <a href="README.md">Lire le dossier</a></footer>
+<script>
+const views={
+ accueil:['Accueil','La porte s’ouvre sur la forêt. Le livre montre la dernière carte. Une seule bulle reste près de Kaya.'],
+ profils:['Profils','L’animal, le prénom et le repère restent ensemble dans la même pièce.'],
+ lecon:['Leçon','Deux tâches différentes. Dans la maquette, écoutez « lama ». La seule lettre qui change entre les choix est la consonne étudiée.'],
+ reussite:['Réussite','Le bilan rappelle le mot trouvé. La nouvelle carte est déjà rangée, on peut rentrer immédiatement.'],
+ album:['Album','Les cartes obtenues viennent en premier. Une seule pochette annonce la suite.'],
+ carte:['Carte ouverte','L’image reste entière. On peut réécouter le son seul ou le mot-repère.'],
+ adulte:['Adultes','Après la protection existante, une observation et un exercice à essayer ensemble. Toutes les valeurs proposées sont fictives.']
+}
+const select=document.querySelector('select')
+let key='accueil'
+function paint(){
+ const [name,copy]=views[key]
+ document.querySelector('p').textContent=copy
+ document.querySelector('#open').href='index.html#'+key
+ document.querySelector('section').dataset.w=select.value
+ for(const btn of document.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.k===key))
+ document.querySelectorAll('figure').forEach((el,i)=>{
+  const path=(i?'apres':'avant')+'/'+key+'-'+select.value+'.jpg'
+  el.querySelector('a').href=path
+  const img=el.querySelector('img')
+  img.src=path;img.alt=name+' · '+el.querySelector('figcaption').textContent+' · '+select.value+' px'
+ })
+}
+for(const [k,[name]] of Object.entries(views)){
+ const btn=document.createElement('button')
+ btn.textContent=name;btn.dataset.k=k
+ btn.onclick=()=>{key=k;paint()}
+ select.before(btn)
+}
+select.onchange=paint;paint()
+</script>
+</body>
+</html>

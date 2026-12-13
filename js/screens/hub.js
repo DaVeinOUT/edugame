@@ -9,12 +9,12 @@
 
 import { h } from '../ui/dom.js';
 import { kayaEl, companionEvent } from '../ui/kaya.js';
+import { createKayaSounds } from '../services/kaya-sounds.js';
 import { toast } from '../ui/fx.js';
 import { display } from '../core/elo.js';
 import { isDue } from '../core/srs.js';
 import { phonicsDone, nextModule, openLevels, moduleRecord, dueReviews, hasReviewable } from '../core/levels.js';
 import { captionOf } from '../services/voice.js';
-import { profileBadge } from '../ui/profile-badge.js';
 import { icon } from '../ui/icons.js';
 import { CARD_ART } from '../data/card-art.js';
 import { avatarPic } from '../ui/pictures.js';
@@ -50,7 +50,10 @@ export function nextActivity(profile, cur, now = Date.now(), L = null) {
   if (profile.stats.sessions > 0 && profile.path.lastKind === 'lesson' && due >= 8) {
     return { mode: 'practice', label: 'Révisions', parts: ['On révise un peu ce que tu as appris ? Touche le gros bouton !'] };
   }
-  return { mode: 'lesson', step: step.index, label: `Le son « ${step.show} »`, parts: todayParts(step) };
+  const label = step.id === 'muettes' ? 'Les lettres muettes'
+    : step.kind === 'regle' || step.kind === 'contraste' ? step.show
+    : `Le son « ${step.show} »`;
+  return { mode: 'lesson', step: step.index, label, parts: todayParts(step) };
 }
 
 /* Ce que Kaya annonce pour la leçon du jour (jamais un son vide). */
@@ -83,26 +86,47 @@ export const hub = {
     const caption = captionOf(parts);
 
     const kaya = kayaEl();
-    const bubble = h('button', { class: 'bubble', type: 'button', 'aria-label': `Réécouter Kaya : ${caption}`, onclick: () => voice.seq(parts) },
-      h('span', { class: 'bubble-say' }, icon('sound')), h('span', null, caption));
+    const calls = createKayaSounds(ctx);
+    const greet = () => {
+      voice.stop();
+      calls.play('hello');
+    };
+    if (!rested) kaya.querySelector('.kaya-visual').addEventListener('click', greet);
+    const phoneme = !rested && next.parts.find(part => part.sound)?.sound;
+    const bubble = phoneme
+      ? h('button', { class: 'bubble', type: 'button', 'aria-label': `Écouter le son du jour. ${caption}`,
+        onclick: () => { calls.stop(); voice.sound(phoneme); } },
+        h('span', { class: 'bubble-say' }, icon('sound')), h('span', null, caption))
+      : h('p', { class: 'bubble' }, caption);
+    const visit = h('button', { type: 'button', class: 'visit-kaya', disabled: rested || null,
+      onclick: () => router.go('den') },
+      h('img', { src: 'assets/mots/mot-papillon.webp', alt: '', width: 40, height: 40 }),
+      'Chez Kaya', icon('back'));
 
-    // La porte : le son du jour sur un cube (affiché par CSS pour que le nom du bouton reste « Jouer… »).
+    // Garder les groupes courts sur le cube. Le titre complet reste sous « Jouer ».
     const today = next.mode === 'lesson' ? cur.step(next.step)?.show : null;
+    const letters = !rested && today && /^\p{L}{1,3}$/u.test(today) ? today : '';
     const play = h('button', {
       class: `btn-play door${rested ? ' closed' : ''}`, type: 'button', 'data-autofocus': true, disabled: rested || null,
       onclick: () => router.go('lesson', { mode: next.mode, step: next.step, module: next.module }),
-    }, h('span', { class: `door-cube${today ? ' read' : ''}${today && today.length > 2 ? ' long' : ''}`, 'data-g': today || '', 'aria-hidden': 'true' },
-      today ? null : icon(rested ? 'moon' : 'book')),
+    }, h('span', { class: letters ? 'door-cube read' : 'door-cube', 'aria-hidden': 'true' },
+      letters ? h('span', { 'data-length': letters.length }, letters) : icon(rested ? 'moon' : 'book')),
     h('span', { class: 'door-text' },
       h('strong', null, rested ? 'À demain !' : 'Jouer'),
       rested ? null : h('small', null, next.label)));
 
     // La fenêtre-album : la dernière carte illustrée gagnée.
     const lastArt = [...p.cards].reverse().map(id => CARD_ART[id]).find(Boolean);
+    const empty = () => h('span', { class: 'window-empty' }, '?');
+    const cover = lastArt ? h('img', {
+      src: lastArt.image, width: lastArt.width, height: lastArt.height, alt: '', decoding: 'async',
+      onerror() {
+        if (this.getAttribute('src') === lastArt.image) this.src = lastArt.thumbnail;
+        else this.replaceWith(empty());
+      },
+    }) : empty();
     const album = h('button', { type: 'button', class: 'tile album-window', onclick: () => router.go('collection') },
-      h('span', { class: 'window-pane', 'aria-hidden': 'true' },
-        lastArt ? h('img', { src: lastArt.thumbnail, width: lastArt.thumbWidth, height: lastArt.thumbHeight, alt: '', decoding: 'async' })
-          : h('span', { class: 'window-empty' }, '?')),
+      h('span', { class: 'window-pane', 'aria-hidden': 'true' }, cover),
       h('span', { class: 'window-label' }, 'Mes cartes', h('span', { class: 'sub' }, String(p.cards.length))));
 
     // L'étagère : un cube par son déjà appris, à toucher pour l'entendre ; une place attend le son du jour.
@@ -110,7 +134,7 @@ export const hub = {
     const plank = h('div', { class: 'plank' },
       learned.map(s => h('button', {
         type: 'button', class: `shelf-cube read${s.show.length > 2 ? ' long' : ''}`, 'aria-label': `Écouter : ${s.show}`,
-        onclick: () => (s.ph ? voice.seq([{ sound: s.ph }]) : voice.say(s.show)),
+        onclick: () => { calls.stop(); return s.ph ? voice.seq([{ sound: s.ph }]) : voice.say(s.show); },
       }, s.show)),
       today ? h('span', { class: 'shelf-gap', 'aria-hidden': 'true' }) : null);
     const shelf = learned.length ? h('section', { class: 'shelf', 'aria-label': 'Mes sons' },
@@ -124,12 +148,12 @@ export const hub = {
       h('div', { class: 'hub-head' },
         h('button', { class: 'avatar', type: 'button', 'aria-label': several ? 'Changer d\'enfant' : 'Mon profil',
           onclick: () => router.go('profiles') }, avatarPic(p.avatar)),
-        h('div', { class: 'grow' }, h('div', { class: 'row wrap' }, h('div', { class: 'hub-name' }, p.name || 'Bonjour !'), profileBadge(p)),
+        h('div', { class: 'grow' }, h('div', { class: 'hub-name' }, p.name || 'Bonjour !'),
           h('span', { class: 'wallet', 'aria-label': `${p.wallet} étoiles` }, icon('star'), String(p.wallet))),
         h('button', { class: 'icon-btn adult-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, icon('gear'))),
       h('div', { class: 'room-wall' }, album, play, shelf),
       h('div', { class: 'room-floor' },
-        h('div', { class: 'kaya-row' }, h('div', { class: 'nest' }, kaya), bubble),
+        h('div', { class: 'kaya-row' }, h('div', { class: 'nest' }, kaya), h('div', { class: 'kaya-invite' }, bubble, visit)),
         h('div', { class: 'tiles' },
           tile('path', 'Le chemin', `${p.path.open + 1} / ${cur.steps.length}`, () => router.go('path')),
           tile('dice', 'Jeux', 'libres', () => router.go('games')),
@@ -140,7 +164,7 @@ export const hub = {
     if (!greeted.has(p.id) || params.first || params.migrated || params.rest) {
       companionEvent(kaya, rested ? 'rest' : 'greeting');
       greeted.add(p.id);
-      voice.seq(parts);
+      if (p.comfort.screenReader) voice.seq(parts);
     }
     if (rested) companionEvent(kaya, 'rest');
     if (store.degraded && !warnedStorage) {
@@ -148,6 +172,12 @@ export const hub = {
       toast('Attention : ce navigateur ne garde pas la progression (navigation privée ?)', { ms: 6000 });
     }
     ctx.offerUpdate();
-    return () => voice.stop();
+    const silence = () => { if (document.hidden) calls.stop(); };
+    document.addEventListener('visibilitychange', silence);
+    return () => {
+      document.removeEventListener('visibilitychange', silence);
+      calls.stop();
+      voice.stop();
+    };
   },
 };

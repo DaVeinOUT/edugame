@@ -6,6 +6,7 @@
    travaillé en classe (réglage « étape de la classe »).
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h } from '../ui/dom.js';
 import { kayaEl } from '../ui/kaya.js';
 
@@ -39,7 +40,7 @@ export const path = {
       });
       const node = h('div', { class: `path-node ${state}` }, btn,
         h('div', { class: 'stars', 'aria-hidden': 'true' }, stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''),
-        state === 'locked' ? h('span', { class: 'lock', 'aria-hidden': 'true' }, '🔒') : null);
+        state === 'locked' ? h('span', { class: 'lock', 'aria-hidden': 'true' }, icon('lock')) : null);
       node.style.setProperty('--x', `${Math.round(Math.sin(i * 0.9) * 80)}px`);
       if (state === 'current') { node.append(kayaEl({ size: 'small' })); currentNode = node; }
       list.append(node);
@@ -48,7 +49,7 @@ export const path = {
     // Au bout du chemin : les niveaux des grands (CE1 → 3e).
     if (ctx.levels.levels.length) {
       list.append(h('div', { class: 'path-label' }, 'Après le chemin'),
-        h('button', { type: 'button', class: 'btn btn-gold', onclick: () => { sfx.tap(); router.go('levels'); } }, '📚 Les niveaux des grands'));
+        h('button', { type: 'button', class: 'btn btn-gold', onclick: () => { sfx.tap(); router.go('levels'); } }, 'Les niveaux des grands'));
     }
     view.append(
       h('div', { class: 'topbar' },

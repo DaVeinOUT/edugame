@@ -42,3 +42,34 @@ test('la bouche suit la lecture effective et s’arrête avec la voix', async ()
   delete globalThis.speechSynthesis;
   delete globalThis.SpeechSynthesisUtterance;
 });
+
+test('Chez Kaya : un enregistrement tardif ou absent ne démarre pas de parole de secours', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const starts = [];
+  let audio;
+  globalThis.Audio = class {
+    constructor() { audio = this; }
+    play() { this.paused = false; return Promise.resolve(); }
+    pause() { this.paused = true; }
+  };
+  t.after(() => { delete globalThis.Audio; });
+  const { voice } = await import('../../js/services/voice.js?den');
+  voice.setWordFiles({ lama: 'lama', moto: 'moto' });
+  assert.equal(await voice.recordedWord('inconnu'), false);
+  const late = voice.recordedWord('lama', () => starts.push('lama'));
+  const delayed = audio.onplaying;
+  t.mock.timers.tick(4100);
+  assert.equal(await late, false);
+  assert.equal(audio.paused, true);
+  delayed();
+  assert.deepEqual(starts, []);
+  const requested = voice.recordedWord('moto', () => starts.push('moto'));
+  assert.equal(audio.src, 'audio/mots/moto.mp3');
+  audio.onplaying();
+  assert.deepEqual(starts, ['moto']);
+  voice.stop();
+  assert.equal(await requested, null);
+  const missing = voice.recordedWord('lama');
+  audio.onerror();
+  assert.equal(await missing, false);
+});

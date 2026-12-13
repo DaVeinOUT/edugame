@@ -166,11 +166,10 @@ test('création protégée : le formulaire autorisé depuis les données adulte 
   await page.locator('.pick').first().click();
   await page.waitForSelector('text=Quel âge as-tu ?');
   await page.locator('.choice-big').first().click();
-  await page.waitForSelector('text=Dans quel monde veux-tu jouer ?');
-  await page.locator('.choice-big').first().click();
   await page.waitForSelector('input.input');
   await page.fill('input.input', 'Tom');
-  assert.ok(await page.locator('.profile-identity-preview .profile-badge').isVisible());
+  assert.ok(await page.locator('.profile-identity-preview .avatar').isVisible());
+  assert.equal(await page.locator('.profile-badge').count(), 0);
   await page.click('text=C\'est parti');
   await page.waitForSelector('.hub-name:text-is("Tom")');
   const badges = await page.evaluate(() => {
@@ -179,6 +178,13 @@ test('création protégée : le formulaire autorisé depuis les données adulte 
   });
   assert.equal(badges.length, 2);
   assert.equal(new Set(badges).size, 2);
+  assert.equal(await page.locator('.profile-badge').count(), 0);
+  await page.click('.hub-head .avatar');
+  await page.waitForSelector('.who .profile-badge');
+  assert.deepEqual(await page.locator('.who .profile-badge:visible').evaluateAll(
+    els => els.map(el => Number(el.dataset.badgeId))), badges);
+  await page.locator('.who').filter({ hasText: 'Tom' }).click();
+  await page.waitForSelector('.hub-name:text-is("Tom")');
   await page.click('button[aria-label="Espace des grands"]');
   await page.waitForSelector('.gate-pad');
   assert.equal(await page.locator('[role="tablist"]').count(), 0);

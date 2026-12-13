@@ -63,7 +63,8 @@ export function assignProfileBadges(profiles) {
 }
 
 export const AGES = Object.freeze(['4-6', '7-9', '10-12', '13-15']);
-export const UNIVERSES = Object.freeze(['jungle', 'space', 'ocean']);
+// Compatibilité des sauvegardes v1/v2. Cette valeur ne pilote plus l’affichage.
+const UNIVERSES = Object.freeze(['jungle', 'space', 'ocean']);
 
 /* Réglages de confort par défaut : pensés pour TOUS les enfants
    (espacement élargi, coloration syllabique, pas de chrono). */
@@ -74,6 +75,10 @@ export const DEFAULT_COMFORT = Object.freeze({
   syllableColors: false,  // option : pas de preuve solide (lettres muettes grisées, elles, toujours)
   slowVoice: false,
   reducedMotion: false,
+  kayaLevel: 3,
+  kayaSounds: true,
+  kayaCard: '',
+  kayaGame: '',
   captions: true,         // sous-titres de ce que dit Kaya
   screenReader: false,    // l'enfant utilise VoiceOver/TalkBack : Kaya se tait
 });
@@ -258,6 +263,10 @@ export function sanitizeProfile(raw, now = Date.now(), { maxStep = Number.MAX_SA
   if (!isObj(raw) || typeof raw.id !== 'string') throw new Error('profil invalide');
   const base = newProfile({ name: raw.name, avatar: raw.avatar, age: raw.age, universe: raw.universe }, now);
   const comfort = { ...DEFAULT_COMFORT, ...primitives(raw.comfort) };
+  // Old profiles have no den preferences. Keep imported values within the available choices.
+  if (![1, 2, 3].includes(comfort.kayaLevel)) comfort.kayaLevel = DEFAULT_COMFORT.kayaLevel;
+  if (!['a', 'l', 'm'].includes(comfort.kayaCard)) comfort.kayaCard = '';
+  if (!['pet', 'play'].includes(comfort.kayaGame)) comfort.kayaGame = '';
   if (!FONTS.includes(comfort.font)) comfort.font = DEFAULT_COMFORT.font;
   if (!SPACINGS.includes(comfort.spacing)) comfort.spacing = DEFAULT_COMFORT.spacing;
   for (const k of Object.keys(DEFAULT_COMFORT)) {

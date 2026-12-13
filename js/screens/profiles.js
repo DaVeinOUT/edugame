@@ -4,6 +4,7 @@
    touche SON animal : aucune lecture, aucun mot de passe.
    ============================================================ */
 
+import { icon } from '../ui/icons.js';
 import { h } from '../ui/dom.js';
 import { kayaEl } from '../ui/kaya.js';
 import { AVATAR_NAMES } from '../core/schema.js';
@@ -28,12 +29,12 @@ export const profiles = {
     }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, avatarPic(p.avatar)), profileBadge(p), p.name || cap(AVATAR_NAMES[p.avatar] || 'Joueur'))));
     grid.append(h('button', { type: 'button', class: 'who', onclick: () => store.device().adultPin
       ? router.go('adult', { createProfile: true }) : router.go('welcome', { adding: true }) },
-      h('span', { class: 'avatar', 'aria-hidden': 'true' }, '➕'), 'Nouveau'));
+      h('span', { class: 'avatar', 'aria-hidden': 'true' }, icon('plus')), 'Nouveau'));
     view.append(
       h('div', { class: 'topbar' }, h('h1', { class: 'title' }, 'Qui joue ?'),
-        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, '⚙️')),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Espace des grands', onclick: () => router.go('adult') }, icon('gear'))),
       h('div', { class: 'kaya-row' }, kayaEl({ size: 'small' }),
-        h('button', { class: 'bubble', type: 'button', onclick: () => voice.say(SAY) }, SAY)),
+        h('button', { class: 'bubble', type: 'button', onclick: () => voice.say(SAY) }, icon('sound'), SAY)),
       grid);
     voice.say(SAY);
     ctx.offerUpdate();

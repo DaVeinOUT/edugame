@@ -15,4 +15,6 @@ import { adult } from './adult.js';
 import { placement } from './placement.js';
 import { levels } from './levels.js';
 
-export const screens = { welcome, profiles, hub, path, lesson, collection, games, trace, adult, placement, levels };
+import { den } from './den.js';
+
+export const screens = { den, welcome, profiles, hub, path, lesson, collection, games, trace, adult, placement, levels };

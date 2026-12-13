@@ -20,7 +20,7 @@ export function runBuild(q, api) {
   const word = q.word;
   const card = h('div', { class: 'paper prompt-card' },
     h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, wordPic(word)),
-    listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(word.text, { slowWord: true, caption: '🔊' }); }, 'Réécouter le mot'));
+    listenButton(() => { noteSupport(api, 'instruction-replay'); voice.say(word.text, { slowWord: true, caption: 'Écoute…' }); }, 'Réécouter le mot'));
   const slotEls = q.slots.map(s => h('div', { class: `slot${s.mute ? ' mute' : ''}`, 'aria-hidden': 'true' }, s.mute ? s.g : ''));
   const order = q.slots.map((s, i) => (s.mute ? -1 : i)).filter(i => i >= 0);
   const tiles = q.tiles.map(t => h('button', { type: 'button', class: 'gtile', 'data-g': t, 'aria-label': t }, t));

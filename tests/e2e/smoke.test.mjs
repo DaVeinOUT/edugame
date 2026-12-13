@@ -43,8 +43,6 @@ async function createChild(page, name = 'Léa', age = 0) {
   await page.click('.pick >> nth=0');
   await page.waitForSelector('text=Quel âge as-tu ?');
   await page.click(`.choice-big >> nth=${age}`);
-  await page.waitForSelector('text=Dans quel monde veux-tu jouer ?');
-  await page.click('.choice-big >> nth=0');
   await page.waitForSelector('input.input');
   await page.fill('input.input', name);
   await page.click('text=C\'est parti');
@@ -55,6 +53,8 @@ test('un enfant crée son profil sans lire et arrive à l\'accueil', async () =>
   const { context, page, errors } = await open();
   await createChild(page);
   assert.equal(await page.textContent('.hub-name'), 'Léa');
+  assert.equal(await page.locator('.profile-badge').count(), 0);
+  assert.ok(await page.locator('.wallet').isVisible());
   assert.equal(await page.$('.elo-badge'), null, 'plus de classement Élo affiché à l\'enfant');
   assert.deepEqual(errors, []);
   await context.close();
@@ -486,4 +486,42 @@ test('retoucher « réécouter » pendant un son ne fait jamais parler la synth�
   assert.ok(!spoken.some(t => /^m+$/.test(t)), `synthèse par-dessus l'enregistrement : ${spoken}`);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('les anciens profils partagent la tanière, sans perdre leurs progrès ou leur police', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await page.goto(url);
+    const names = ['Léa', 'Tom', 'Inès'];
+    await page.evaluate(names => {
+      const createdAt = Date.now(), order = names.map((_, i) => 'poldroom' + i);
+      localStorage.setItem('educa2:device', JSON.stringify({ schema: 2, createdAt, activeId: order[0], order, muted: true }));
+      order.forEach((id, i) => localStorage.setItem('educa2:p:' + id, JSON.stringify({
+        id, createdAt, name: names[i], universe: ['jungle', 'ocean', 'space'][i],
+        wallet: i + 2, cards: ['r_first'], path: { open: i + 1 },
+        comfort: { font: i === 1 ? 'opendyslexic' : 'andika' },
+      })));
+    }, names);
+    await page.reload();
+    for (const [i, name] of names.entries()) {
+      await page.locator('.who').filter({ hasText: name }).click();
+      await page.waitForSelector('.btn-play');
+      assert.equal(await page.textContent('.hub-name'), name);
+      assert.equal(await page.locator('.profile-badge').count(), 0);
+      assert.equal(await page.textContent('.wallet'), String(i + 2));
+      assert.equal(await page.textContent('.window-label .sub'), '1');
+      assert.equal(await page.$eval('body', el => el.classList.contains('font-opendyslexic')), i === 1);
+      assert.equal(await page.$eval('body', el => getComputedStyle(el).backgroundColor), 'rgb(170, 87, 52)');
+      assert.equal(await page.getAttribute('meta[name="theme-color"]', 'content'), '#aa5734');
+      await page.click('.hub-head .avatar');
+    }
+    await page.locator('.who').filter({ hasText: 'Nouveau' }).click();
+    await page.locator('.pick').first().click();
+    await page.locator('.choice-big').first().click();
+    await page.waitForSelector('input.input');
+    await page.click('.btn-ghost');
+    await page.waitForSelector('text=Quel âge as-tu ?');
+    assert.equal(await page.locator('.choice-big').count(), 4);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

@@ -1,13 +1,13 @@
 /* ============================================================
    UI/FX.JS — Petits effets de joie (et messages discrets)
-   Étoiles qui jaillissent, « +1 ⭐ », bandeau d'information.
+   Étoiles qui jaillissent, « +1 ★ », bandeau d'information.
    Tous respectent le réglage « moins d'animations ».
    ============================================================ */
 
 import { h, reducedMotion } from './dom.js';
 
 /** Étoiles qui jaillissent autour d'un élément. */
-export function burst(anchor, { count = 10, glyph = '⭐' } = {}) {
+export function burst(anchor, { count = 10, glyph = '★' } = {}) {
   if (!anchor || reducedMotion()) return;
   const r = anchor.getBoundingClientRect();
   const cx = r.left + r.width / 2;
@@ -25,8 +25,8 @@ export function burst(anchor, { count = 10, glyph = '⭐' } = {}) {
   }
 }
 
-/** « +1 ⭐ » qui s'envole au-dessus d'un élément. */
-export function plusOne(anchor, text = '+1 ⭐') {
+/** « +1 ★ » qui s'envole au-dessus d'un élément. */
+export function plusOne(anchor, text = '+1 ★') {
   if (!anchor) return;
   const r = anchor.getBoundingClientRect();
   const s = h('span', { class: 'plus-one', 'aria-hidden': 'true' }, text);
