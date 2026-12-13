@@ -10,7 +10,7 @@
    ============================================================ */
 
 /* <release> — généré par scripts/release.mjs, ne pas éditer à la main */
-const CACHE_NAME = 'educa-676758c318';
+const CACHE_NAME = 'educa-a1c5f27107';
 const ASSETS = [
   './',
   './assets/avatars/avatar-chat.webp',

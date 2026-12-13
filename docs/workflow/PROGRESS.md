@@ -1,5 +1,15 @@
 # État de reprise — EDUCA
 
+## 13 décembre 2026 — Vérification de `bf36a04` et derniers textes Élo
+
+Relecture du commit de Codex (tanière commune, Chez Kaya, sons). Aucune ressource distante pendant le jeu, anciennes sauvegardes lisibles, champs `kaya*` validés à l'import, repli sans WebGL, mouvements réduits et fichiers du cache vérifiés. Deux assertions retirées dans les tests, chacune remplacée par une vérification plus stricte.
+
+Défaut de mon lot du 9 décembre : l'aide adulte (« L'Élo bienveillant », « record » de l'enfant), la note du tableau de classe, `guide.html` et `confidentialite.html` parlaient encore de l'Élo ou d'un record affiché qui n'existe plus. Textes corrigés dans `js/screens/adult.js`, `guide.html` et `confidentialite.html` ; la politique de confidentialité mentionne toujours l'estimation conservée sur l'appareil.
+
+Test instable reproduit : « image absente : le mot à construire reste masqué » échouait environ une fois sur quatre (`.prompt-card img` introuvable), car le blocage des images pouvait interrompre le premier chargement et déclencher le repli trop tôt. `tests/e2e/support-activities.test.mjs` attend maintenant la fin du premier chargement ; assertions inchangées ; six passages consécutifs réussis.
+
+`npm run release` puis `node scripts/release.mjs --check` : `educa-a1c5f27107`, 844 fichiers. `npm test` 163/163, `npm run test:e2e` sous Brave 57/57. Déploiement GitHub du lot de 355 images réussi ; celui de `bf36a04` était en cours lors du contrôle.
+
 ## 13 décembre 2026 — Bulle de consigne de Kaya
 
 Dans `css/app.css` et `js/ui/caption.js`, la consigne prend la largeur du texte dans une bulle brune centrée. Le portrait de Kaya et le haut-parleur ambré restent en place pendant le défilement. Toute la bulle déclenche la réécoute. Dans l’exercice oui/non à 685 × 702, la disposition côte à côte de l’image et du bouton audio laisse 55 px entre les commandes et la consigne courte, contre environ 6 px avant correction.

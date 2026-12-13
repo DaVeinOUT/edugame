@@ -1,5 +1,9 @@
 # Message à transmettre à Codex : proposition de design « master class »
 
+> **Déjà réalisé.** Codex avait mené cette étude le même jour, avant ce message :
+> voir [docs/design/masterclass/](../design/masterclass/README.md) et le commit
+> `bf36a04`. Ce texte est conservé pour mémoire et pour une future étude.
+
 Rédigé le 13 décembre 2026, après le commit `3e8ebbf` poussé sur `main`
 (355 illustrations Tanière intégrées, 161 tests unitaires et 47 parcours
 navigateur réussis).

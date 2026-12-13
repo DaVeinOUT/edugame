@@ -181,6 +181,9 @@ test('scènes de lecture : objets, animaux répétés et identifiants de répons
 test('image absente : le mot à construire reste masqué et la réécoute reste disponible', async () => {
   const { context, page } = await activity('build');
   try {
+    // Laisser finir le premier chargement : sinon le blocage peut l’interrompre
+    // et le repli apparaît avant que l’image ne soit forcée en échec.
+    await page.waitForFunction(() => document.querySelector('.prompt-card img')?.complete);
     await page.route('**/assets/mots/**', route => route.abort());
     await page.$eval('.prompt-card img', el => { el.src += '?indisponible'; });
     await page.waitForSelector('.prompt-card .pic-missing');

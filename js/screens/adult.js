@@ -425,9 +425,9 @@ function helpTab() {
       h('p', null, 'Chaque leçon va de l\'oreille vers l\'écrit : écouter le son, le reconnaître, lire des syllabes, lire des mots, écrire un mot, lire une phrase. Les révisions reviennent au bon moment (répétition espacée).')),
     section('Pensé pour les enfants dyslexiques',
       h('p', null, 'Police Andika conçue pour les lecteurs débutants (ou OpenDyslexic au choix), espacement élargi, coloration syllabique avec lettres muettes en gris, voix et sous-titres, aucun chronomètre, erreurs corrigées tout de suite et sans reproche, lettres qui se ressemblent travaillées ensemble.')),
-    section('L\'Élo bienveillant',
-      h('p', null, 'Comme aux échecs, chaque exercice a une force et l\'enfant aussi : réussir un exercice difficile fait davantage progresser. Les exercices sont choisis pour réussir environ 4 fois sur 5.'),
-      h('p', null, 'L\'enfant voit son RECORD, calculé avec prudence : il ne baisse jamais. L\'estimation du moment (qui peut varier) n\'est visible qu\'ici. Il n\'y a aucun classement entre enfants.')),
+    section('Des exercices à sa mesure',
+      h('p', null, 'Le jeu estime discrètement la force de lecture de l\'enfant : réussir un exercice difficile la fait davantage progresser. Elle sert à choisir des exercices réussis environ 4 fois sur 5 et à ouvrir les niveaux des grands.'),
+      h('p', null, 'Cette estimation n\'est montrée ni à l\'enfant ni dans les tableaux. Il n\'y a aucun classement entre enfants.')),
     section('En classe',
       h('p', null, 'Une tablette pour plusieurs enfants : chacun touche son animal. Réglez l\'étape de la classe pour aligner le chemin sur votre progression. Séances conseillées : 10 à 15 minutes. Mode silencieux + sous-titres pour les moments calmes.')),
     section('Les niveaux des grands (CE1 → 3e)',
@@ -451,7 +451,7 @@ function classTab(ctx, openChild) {
       : h('td', null, String(r[key])))))))));
   return [
     section(`La classe (${rows.length} enfants)`, table,
-      h('p', { class: 'note' }, 'Force de lecture : le record de l\'enfant (il ne baisse jamais). « À surveiller » : la confusion la plus fréquente, travaillée automatiquement. Touchez un prénom pour voir ses progrès.'),
+      h('p', { class: 'note' }, '« À surveiller » : la confusion la plus fréquente, travaillée automatiquement. Touchez un prénom pour voir ses progrès.'),
       h('div', { class: 'row wrap no-print' },
         btn('Imprimer', () => print(), 'btn btn-primary btn-sm'),
         btn('Exporter en tableur (CSV)', () => download(`educa-classe-${localDay()}.csv`, toCSV(rows), 'text/csv;charset=utf-8'), 'btn btn-soft btn-sm'))),
