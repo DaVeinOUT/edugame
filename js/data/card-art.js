@@ -434,4 +434,28 @@ export const CARD_ART = Object.freeze({
     description: 'Kaya tient une torche dorée devant une étagère de livres.',
     source: 'lot-2-exploits/exploit-l-educa.png', prompt: 'Tanière', version: 2,
   }),
+  'diplome-n3': Object.freeze({
+    image: 'assets/cards/diplome-n3-640.webp', thumbnail: 'assets/cards/diplome-n3-160.webp',
+    width: 640, height: 896, thumbWidth: 160, thumbHeight: 224,
+    description: 'Kaya contemple le parchemin du diplôme CE1-CE2 sur une étagère de la tanière.',
+    source: 'lot-3-diplomes/diplome-n3.png', prompt: 'Tanière', version: 2,
+  }),
+  'diplome-n4': Object.freeze({
+    image: 'assets/cards/diplome-n4-640.webp', thumbnail: 'assets/cards/diplome-n4-160.webp',
+    width: 640, height: 896, thumbWidth: 160, thumbHeight: 224,
+    description: 'Kaya contemple le parchemin du diplôme CM1-CM2 sur une étagère de la tanière.',
+    source: 'lot-3-diplomes/diplome-n4.png', prompt: 'Tanière', version: 2,
+  }),
+  'diplome-n5': Object.freeze({
+    image: 'assets/cards/diplome-n5-640.webp', thumbnail: 'assets/cards/diplome-n5-160.webp',
+    width: 640, height: 896, thumbWidth: 160, thumbHeight: 224,
+    description: 'Kaya contemple le parchemin du diplôme 6e-5e sur une étagère de la tanière.',
+    source: 'lot-3-diplomes/diplome-n5.png', prompt: 'Tanière', version: 2,
+  }),
+  'diplome-n6': Object.freeze({
+    image: 'assets/cards/diplome-n6-640.webp', thumbnail: 'assets/cards/diplome-n6-160.webp',
+    width: 640, height: 896, thumbWidth: 160, thumbHeight: 224,
+    description: 'Kaya contemple le parchemin du diplôme 4e-3e sur une étagère de la tanière.',
+    source: 'lot-3-diplomes/diplome-n6.png', prompt: 'Tanière', version: 2,
+  }),
 });

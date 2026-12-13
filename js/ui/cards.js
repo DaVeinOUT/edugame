@@ -76,7 +76,7 @@ function frame(card, total, art) {
 export function cardHtml(card, total) {
   const image = CARD_ART[card.id];
   if (image) {
-    const fallback = card.kind === 'son' ? `<span class="e">${card.emoji}</span>` : ART.first(AURA[card.theme]);
+    const fallback = card.kind === 'son' ? `<span class="e">${card.emoji}</span>` : (ART[card.art] || ART.first)(AURA[card.theme]);
     const graph = card.kind === 'son' ? `<span class="illustrated-graph">${card.show}</span>` : '';
     return frame(card, total, `<div class="card-image-stack"><div class="image-fallback">${fallback}</div><img data-card-image src="${image.image}" width="${image.width}" height="${image.height}" alt="" decoding="async">${graph}</div>`);
   }
@@ -93,7 +93,7 @@ export function cardThumb(card, owned, onOpen) {
   const label = card.kind === 'son' ? card.show : card.kind === 'diplome' ? '🎓' : '★';
   const art = owned && CARD_ART[card.id];
   const media = art ? h('span', { class: 'thumb-media' },
-    h('span', { class: 'image-fallback', 'aria-hidden': 'true' }, card.kind === 'son' ? card.emoji : '★'),
+    h('span', { class: 'image-fallback', 'aria-hidden': 'true' }, card.kind === 'son' ? card.emoji : label),
     h('img', { 'data-card-image': true, src: art.thumbnail, width: art.thumbWidth, height: art.thumbHeight, alt: '', loading: 'lazy', decoding: 'async' })) : null;
   const button = h('button', {
     type: 'button',

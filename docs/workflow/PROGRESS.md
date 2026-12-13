@@ -1,5 +1,17 @@
 # État de reprise — EDUCA
 
+## 13 décembre 2026 — Lot complet d'illustrations (355 sur 355)
+
+Résultat concret : le porteur a fourni le lot complet (`educa-taniere-355-images.zip`). Les 265 images du premier lot sont identiques octet pour octet ; s'ajoutent 86 mots et les 4 diplômes. Le jeu a maintenant 76 cartes illustrées (66 sons, 6 exploits, 4 diplômes), 263 mots sur 263 et 16 avatars. Contrôle sur planches : style homogène, compteurs de zéro à dix exacts, aucune lettre visible ; neige, lettre et page ont un fond crème (signalé par le lot).
+
+Fichiers : `scripts/art/import-taniere.mjs` (diplômes), `js/data/card-art.js`, `js/data/pictures.js`, `assets/cards/diplome-*`, 86 `assets/mots/*.webp`, `js/ui/cards.js` (repli d'un diplôme : son dessin et 🎓 au lieu de l'étoile), `css/cards.css` (fond de la zone d'image #bb522a, mesuré sur les bords des illustrations, pour effacer les bandes latérales), `tests/e2e/cards.test.mjs` (3 vignettes illustrées au lieu de 2, le diplôme CE1-CE2 ayant désormais son image ; vérifie aussi son fichier). Poids des ressources : cartes 2,8 Mo, mots 3,0 Mo, avatars 0,13 Mo ; `sw.js` 833 fichiers.
+
+Commandes exécutées le 13 décembre 2026 : `npm test` 161/161 ; `npm run test:e2e` 47/47 ; `npm run release` puis `node scripts/release.mjs --check` à jour. Captures de l'album et d'un diplôme ouvert vérifiées.
+
+Défauts restants : « Options de Kaya » visible par l'enfant ; validation par un enfant réel non faite.
+
+Prochaine action exacte : faire jouer un enfant sur téléphone et noter ce qu'il regarde et ce qu'il ignore.
+
 ## 9 décembre 2026 — Cadres de cartes aux couleurs de la tanière
 
 Résultat concret : les familles de cartes (voyelles, sons longs, sons courts, sons complexes, règles, or) passent du néon sur fond nuit à des couleurs de terre — ardoise, mousse, brique, prune, ocre, or (`css/cards.css`, variables `--fam`, `--fam-deep`, `--edge`, `--edge-bright`). Les vignettes de l'album ont le fond de leur famille, un liseré plus clair et l'image recadrée (`object-fit: cover`) ; la grande carte garde l'illustration entière (`contain`, assertion du test des cartes conservée). Dos de carte, halo, fond des fenêtres (`.overlay`) et anneau de focus passent du violet au brun de la tanière. Les étiquettes longues d'une carte verrouillée (« lettres muettes », « b d p q »…) ne débordent plus de leur case (`.g.long`).

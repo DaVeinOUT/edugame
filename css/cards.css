@@ -112,7 +112,7 @@
 .illustrated-card .card-top { padding: 8px 10px 5px; gap: 8px; flex: none; }
 .illustrated-card .cat-tag { font-family: var(--ui-font); color: #342615; background: #fff9eb; font-size: 10px; letter-spacing: .04em; border-color: #907451; }
 .illustrated-card .card-num { color: #56432e; font-size: 10px; }
-.illustrated-card .art-zone { min-height: 0; margin: 0 7px; overflow: hidden; border-radius: 10px; background: #c7633f; }
+.illustrated-card .art-zone { min-height: 0; margin: 0 7px; overflow: hidden; border-radius: 10px; background: #bb522a; }
 .card-image-stack { position: relative; width: 100%; height: 100%; min-height: 0; }
 .card-image-stack > img, .thumb-media > img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }   /* grande carte : illustration entière */
 .image-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -131,7 +131,7 @@
 .card-wrap.revealed .illustrated-card .glare-fx { opacity: .16; }
 .coll-item:focus-visible { outline: 4px solid var(--chrome-ink); outline-offset: 3px; }
 .illustrated-thumb { padding: 5px; gap: 5px; }
-.thumb-media { display: block; position: relative; width: 100%; height: 105px; overflow: hidden; border-radius: 10px; background: #c7633f; }
+.thumb-media { display: block; position: relative; width: 100%; height: 105px; overflow: hidden; border-radius: 10px; background: #bb522a; }
 .thumb-media > img { object-fit: cover; }
 .thumb-media .image-fallback { font-size: 40px; }
 .illustrated-thumb .g { font-size: 1.8rem; }

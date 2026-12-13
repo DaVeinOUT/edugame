@@ -5,7 +5,7 @@
    et régénère les manifestes js/data/card-art.js et js/data/pictures.js.
 
    Usage : CHROMIUM_PATH=… node scripts/art/import-taniere.mjs <dossier-reçu>
-   Le dossier reçu contient lot-1-sons/, lot-2-exploits/, lot-4-avatars/,
+   Le dossier reçu contient lot-1-sons/, lot-2-exploits/, lot-3-diplomes/, lot-4-avatars/,
    lot-5-mots/ (PNG) et webp/640 + webp/160 (cartes déjà recadrées en 5:7).
 
    - Cartes : copie des WebP 640 × 896 et 160 × 224 fournis.
@@ -42,7 +42,7 @@ await mkdir(path.join(ROOT, 'assets/cards'), { recursive: true });
 await mkdir(path.join(ROOT, 'assets/mots'), { recursive: true });
 await mkdir(path.join(ROOT, 'assets/avatars'), { recursive: true });
 
-/* ---------- Cartes : sons et exploits ---------- */
+/* ---------- Cartes : sons, exploits et diplômes ---------- */
 const cards = [];
 const addCard = async (cardId, lot, received, description) => {
   const from640 = path.join(SRC, 'webp/640', lot, `${received}.webp`);
@@ -66,6 +66,10 @@ const EXPLOIT_TEXT = {
   l_educa: 'Kaya tient une torche dorée devant une étagère de livres.',
 };
 for (const id of EXPLOITS) await addCard(id, 'lot-2-exploits', `exploit-${slug(id)}`, EXPLOIT_TEXT[id]);
+const { LEVELS } = await import(path.join(ROOT, 'js/data/levels.js'));
+for (const l of LEVELS) {
+  await addCard(`diplome-${l.id}`, 'lot-3-diplomes', `diplome-${slug(l.id)}`, `Kaya contemple le parchemin du diplôme ${l.grade} sur une étagère de la tanière.`);
+}
 
 /* ---------- Mots et avatars : réduits par le navigateur ---------- */
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,

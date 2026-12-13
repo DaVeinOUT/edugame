@@ -62,8 +62,9 @@ test('cartes illustrées et diplômes : ancien profil, rechargement, textes et c
   const { context, page } = await collection();
   try {
     assert.match(await page.textContent('h1'), /3\/76/);
-    assert.equal(await page.locator('.illustrated-thumb img').count(), 2);
+    assert.equal(await page.locator('.illustrated-thumb img').count(), 3);   // son m, première leçon, diplôme CE1-CE2
     assert.ok(await page.getByRole('button', { name: 'Diplôme CE1-CE2', exact: true }).isVisible());
+    assert.match(await page.getByRole('button', { name: 'Diplôme CE1-CE2', exact: true }).locator('img').getAttribute('src'), /diplome-n3-160\.webp$/);
     await page.getByRole('button', { name: 'Le son m', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('.card-front img')?.naturalWidth > 0);
     await page.getByRole('button', { name: 'Retourner la carte' }).click();
